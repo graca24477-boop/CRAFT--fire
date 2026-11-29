@@ -3780,6 +3780,12 @@ window.NLOPENPF=function(id,n){id=String(id);if(n)(window.__pfN=window.__pfN||{}
 function pg(id){if(id!=='nlCf'){window.__pv102=0;window.__pvM=0;window.__pvEm=0}if(id!=='nlSr')window.NLHIDEME=false;if(id!=='nlCf'&&V.cf.em)emMode(false,'cf');if(id!=='nlLj'&&V.lj.em)emMode(false,'lj');['nlRk','nlPl','nlAl','nlCf','nlLj','nlAf','nlPf','nlSr','nlGl','nlIn'].forEach(k=>{const e=$(k);e.style.display=k===id?'block':'none'});const v=id==='nlCf'||id==='nlLj'||id==='nlAf'||id==='nlPf'||id==='nlSr'||id==='nlGl';window.NLPF=id==='nlPf'?(PF.who||null):null;window.NLCF=id==='nlPf'?2:(id==='nlCf'||id==='nlLj'||id==='nlSr')?1:0;nl.classList.toggle('cfo',v);fit();if(id==='nlPl'){try{NLTOP([NLTOPME()]);window.__topLoad&&__topLoad()}catch(e){}}if(id==='nlPf'){pfPaint()}else if(id==='nlAf'){afPaint()}else if(id==='nlGl'){gdPaint()}else if(id==='nlIn'){inPaint()}else if(id==='nlSr'){srPaint()}else if(v){const P=id==='nlCf'?'cf':'lj';$(P+'Dd').style.display='none';vPaint(P)}else applyEq()}
 nl.querySelectorAll('.pg,.rmp').forEach(e=>e.addEventListener('pointerdown',ev=>ev.stopPropagation()));
 function rkRefresh(){const open=['nlRk','nlPl','nlAl','nlCf','nlLj','nlAf','nlPf','nlSr','nlGl','nlIn'].find(k=>$(k).style.display==='block');nl.querySelectorAll('.pg:not(#nlCf):not(#nlLj):not(#nlAf):not(#nlPf):not(#nlSr):not(#nlGl):not(#nlIn)').forEach(e=>e.remove());nl.querySelector('#nlT').insertAdjacentHTML('beforebegin',PAGESF());nl.querySelectorAll('.pg:not(#nlCf):not(#nlLj):not(#nlAf):not(#nlPf):not(#nlSr):not(#nlGl):not(#nlIn)').forEach(e=>e.addEventListener('pointerdown',ev=>ev.stopPropagation()));$('nlRb').innerHTML=rbadge(RK[MY.i],72);fit();if(open)pg(open)}
+/* PAINEL ADM: libera a lista de patentes e uma função para aplicar a patente. Antes RK/mySet ficavam presos dentro deste bloco e o painel ADM recebia a lista VAZIA (por isso não dava para escolher BRONZE ... DESAFIANTE) */
+window.MFRANK={RK:RK,RK_AT:RK_AT,set:function(p){p=Math.max(0,Math.floor(+p)||0);mySet(p);
+ try{localStorage.setItem('mc_rank',JSON.stringify({i:MY.i,p:MY.p,s:RKSEASON}))}catch(e){}
+ try{var c=null;try{c=JSON.parse(localStorage.getItem('mc_rkclaim')||'null')}catch(e){}localStorage.setItem('mc_rkclaim',JSON.stringify({s:RKSEASON,i:Math.max(MY.i,c&&c.s===RKSEASON?+c.i||0:0)}))}catch(e){}
+ try{rkRefresh()}catch(e){}try{window.__rankChanged&&__rankChanged()}catch(e){}try{typeof accUp==='function'&&accUp()}catch(e){}
+ try{window.AFX&&AFX.say('PATENTE: '+RK[MY.i].n)}catch(e){}return{i:MY.i,p:MY.p}}};
 // vitória (1v1 ou 2v2) = +40 pontos · derrota = -20 (nunca abaixo de 0) · a cada 100 pontos sobe de patente e ganha a recompensa dela
 window.nlRank=function(win){if(!window.NLRANKED||!battleMap(window.NLMAP))return null;
  let d=win?40:-20,coins=0,dia=0,promo=null;const i0=MY.i;let np=MY.p+d;if(np<MY.b){d=MY.b-MY.p;np=MY.b}   /* pontos totais · nunca cai de patente */
@@ -3848,7 +3854,7 @@ function rmCreate(){const d=RM.dr||(RM.dr=newDr());
  const n=$('nlRcN'),w=$('nlRcP');n.addEventListener('input',()=>{d.name=n.value});if(w)w.addEventListener('input',()=>{d.pw=w.value})}
 function rmRoom(){const r=RM.cur;if(!r)return rpg('nlRm');try{rchatStart(r.id)}catch(e){}
  window.__rmAvPaint=()=>{if(RM.cur&&$('nlRo')&&$('nlRo').style.display==='block'&&$('nlRi')&&$('nlRi').style.display!=='block')rmRoom()};
- const duo=r.m==='duo',me=myId(),SP=MPF.rm.specs(r),meSp=SP.some(x=>x.id===myId()),host=String(r.h)===me,S=MPF.rm.slots(r),n=S.filter(Boolean).length,cap=mx(r),allRd=!S.some(x=>x&&x.id!==String(r.h)&&!x.rd),meP=S.find(x=>x&&x.id===me),meRd=!!(meP&&meP.rd);
+ const duo=r.m==='duo',me=myId(),SP=MPF.rm.specs(r),meSp=SP.some(x=>x.id===myId()),host=String(r.h)===me,S=MPF.rm.slots(r),n=S.filter(Boolean).length,cap=mx(r),allRd=true,meP=S.find(x=>x&&x.id===me),meRd=!!(meP&&meP.rd);
  const slotEl=(x,y,w,si)=>{const p=S[si];
   if(!p)return `<button class="rsl a em" data-a="rm_mv:${si}" style="left:${x}px;top:${y}px;width:${w}px;justify-content:center">VAGA · TOCAR PARA SENTAR</button>`;
   const mine=p.id===me,f=mine?null:FR.find(z=>String(z.id)===p.id),ver=mine?window.afMeVer:(window.afVer&&afVer(p.id));
@@ -3874,7 +3880,7 @@ function rmRoom(){const r=RM.cur;if(!r)return rpg('nlRm');try{rchatStart(r.id)}c
  <button class="rsl a em" data-a="rm_sp" style="left:30px;top:84px;width:700px;justify-content:center;overflow:hidden;white-space:nowrap;font-size:26px;${meSp?'background:#2e7d4a;color:#fff':''}">${meSp?'ASSISTINDO ✓ · VAI JUNTO AO DECOLAR':(host?'ASSISTIR · NÃO JOGAR (VOCÊ SAI DA VAGA)':'ASSISTIR · TOQUE NO QUADRADO')}</button>
  <div class="a" style="left:30px;top:190px;width:920px;height:140px;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;scrollbar-width:none;font-size:26px;color:#b4b3c0">${SP.length?SP.map(x=>{const f=FR.find(z=>String(z.id)===x.id),av=(f&&f.av)||(window.__rmAv&&window.__rmAv[x.id])||null;if(!av)MPF.rm.fetchAv(x.id);return `<span style="display:inline-flex;align-items:center;margin:0 22px 8px 0;white-space:nowrap"><span style="display:flex">${head((f&&f.h)||'#4a2a18',(f&&f.s)||'#c98a5a',48,av)}</span><span style="margin-left:10px;color:${x.id===me?'#ffc107':'#e6e5ee'}">${esc(String(x.n).toUpperCase())}${((x.id===me?window.afMeVer:(window.afVer&&afVer(x.id)))?vbi():'')}</span></span>`}).join(''):'NENHUM ESPECTADOR'}</div></div>`:''}
  <button class="rbt a" data-a="rm_invo" style="left:1850px;top:850px;width:380px;height:80px;font-size:32px">CONVIDAR AMIGOS</button>
- ${host?(allRd?`<button class="a" data-a="rm_go" id="nlRoGo" style="left:1850px;top:940px;width:380px;height:110px;background:linear-gradient(#ffe370,#ffb800 55%,#f29c00);border-bottom:10px solid #c47a00;color:#1a1208;font-size:64px;font-weight:700;text-shadow:none">DECOLAR</button>`:`<button class="a" data-a="rm_go" id="nlRoGo" style="left:1850px;top:940px;width:380px;height:110px;background:#3a3a46;border-bottom:10px solid #22222c;color:#8d8c99;font-size:28px;text-shadow:none">AGUARDANDO PRONTOS</button>`):(!meP?`<div class="a" style="left:1850px;top:940px;width:380px;height:110px;background:#3a3a46;border-bottom:10px solid #22222c;color:#cfcfda;font-size:26px;display:flex;align-items:center;justify-content:center;text-align:center">ASSISTINDO · VAI JUNTO AO DECOLAR</div>`:`<button class="a" data-a="rm_rdy" id="nlRoGo" style="left:1850px;top:940px;width:380px;height:110px;background:${meRd?'#2e7d4a':'linear-gradient(#ffe370,#ffb800 55%,#f29c00)'};border-bottom:10px solid ${meRd?'#1d5230':'#c47a00'};color:${meRd?'#fff':'#1a1208'};font-size:${meRd?34:56}px;font-weight:700;text-shadow:none">${meRd?'PRONTO ✓ (TOQUE P/ CANCELAR)':'PRONTO'}</button>`)}
+ ${host?(allRd?`<button class="a" data-a="rm_go" id="nlRoGo" style="left:1850px;top:940px;width:380px;height:110px;background:linear-gradient(#ffe370,#ffb800 55%,#f29c00);border-bottom:10px solid #c47a00;color:#1a1208;font-size:64px;font-weight:700;text-shadow:none">COMEÇAR</button>`:`<button class="a" data-a="rm_go" id="nlRoGo" style="left:1850px;top:940px;width:380px;height:110px;background:#3a3a46;border-bottom:10px solid #22222c;color:#8d8c99;font-size:28px;text-shadow:none">AGUARDANDO PRONTOS</button>`):`<div class="a" style="left:1850px;top:940px;width:380px;height:110px;background:#3a3a46;border-bottom:10px solid #22222c;color:#cfcfda;font-size:26px;display:flex;align-items:center;justify-content:center;text-align:center">${meP?'AGUARDANDO O DONO COMEÇAR':'ASSISTINDO · VAI JUNTO AO COMEÇAR'}</div>`}
  <div id="nlRi"></div>`}
 function rmInv(){const ov=$('nlRi');if(!ov)return;const L=FR.filter(f=>!f.bot);
  const rows=L.map((f,i)=>{const on=MPF.isOn(f.id);return `<div class="rsl a" style="left:0;top:${i*104}px;width:1000px"><span style="display:flex;margin-right:18px;position:relative">${head(f.h,f.s,54,f.av)}</span><span style="flex:1;overflow:hidden">${esc(String(f.n).toUpperCase())}</span><span style="font-size:24px;color:${on?'#3ddc84':'#8a8896'};margin:0 20px">${on?'ONLINE':'OFFLINE'}</span><button data-a="rm_inv:${f.id}" style="height:64px;padding:0 24px;border:0;background:${on?'#ffc107':'#3a3a46'};color:${on?'#1a1208':'#8d8c99'};font:inherit;font-size:26px">CONVIDAR</button></div>`}).join('');
@@ -3990,7 +3996,7 @@ function rmAct(a){const [k,v]=[a.split(':')[0],a.slice(a.indexOf(':')+1)];
  else if(k==='invx'){const o=$('nlRi');if(o)o.style.display='none';rmRoom()}
  else if(k==='inv'){const r=RM.cur;if(!r)return;if(cnt(r)>=mx(r)){say('SALA CHEIA');return}if(!MPF.isOn(v)){say('AMIGO OFFLINE');return}MPF.rm.invite(String(v),(ok,er)=>say(ok?'CONVITE ENVIADO':er==='perm'?'ATUALIZE AS REGRAS DO FIREBASE':'ERRO AO CONVIDAR'))}
  else if(k==='go'){const r=RM.cur;if(!r)return;if(String(r.h)!==myId()){say('AGUARDANDO O ANFITRIÃO');return}if(RM.busy)return;
-  if(MPF.rm.slots(r).some(x=>x&&x.id!==myId()&&!x.rd)){say('NEM TODOS ESTÃO PRONTOS');return}RM.busy=1;
+  RM.busy=1;
   MPF.rm.start((plan,err)=>{RM.busy=0;if(err==='spec')return;if(err){say(err==='ready'?'NEM TODOS ESTÃO PRONTOS':err==='need2'?'PRECISA DE 2 JOGADORES PARA VOCÊ ASSISTIR':err==='perm'?'ATUALIZE AS REGRAS DO FIREBASE':'ERRO AO DECOLAR');return}rmLaunch(RM.cur||r,plan)})}}
 nl.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a.startsWith('rm_')){rmAct(a.slice(3));return}
@@ -6731,7 +6737,7 @@ MPF.rm={
   start:function(cb){
     var v=RMX.last,id=RMX.rid;if(!v||!RMX.host||!id||!AX())return cb(null,'host');
     var me=String(AX().AFS.me),sl=rmSlots(v);
-    if(sl.some(function(x){return x&&x.id!==me&&!x.rd}))return cb(null,'ready');
+    
     var hostIn=sl.some(function(x){return x&&x.id===me});
     if(!hostIn&&sl.filter(Boolean).length<2)return cb(null,'need2');          // anfitrião assistindo: precisa de 2 jogadores reais
     if(sl.filter(Boolean).length<2)return cb(null,'');                       // sozinho: segue contra bots, como no Gladiadores
@@ -8110,8 +8116,8 @@ var ID_OK=/^\d{6,10}$/,authed=false,tgt=null,view='painel',el;
 function db(){try{return firebase.database().ref('social')}catch(e){return null}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function nk(n){return String(n).toUpperCase().replace(/[^A-Z0-9_ ]/g,'_').slice(0,16)||'_'}
-function RKS(){try{return RK}catch(e){return[]}}
-function RKA(){try{return RK_AT}catch(e){return[]}}
+function RKS(){try{return window.MFRANK.RK}catch(e){return[]}}
+function RKA(){try{return window.MFRANK.RK_AT}catch(e){return[]}}
 var css=document.createElement('style');
 css.textContent='#mfAdm{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;font:600 14px Arial,sans-serif;color:#fff}#mfAdm.on{display:flex}'
 +'#mfAdm *{box-sizing:border-box}#mfAdm .w{width:min(980px,98vw);height:min(560px,96vh);display:flex;background:radial-gradient(120% 120% at 0 0,#2a0f52,#0d0716 60%);border:2px solid #7b2ff7;box-shadow:0 0 30px #7b2ff788,inset 0 0 40px #7b2ff733;border-radius:10px;overflow:hidden}'
@@ -8205,13 +8211,10 @@ function hook(){var g=document.getElementById('gcRow'),i=document.getElementById
 var iv=setInterval(function(){if(hook())clearInterval(iv)},800);
 /* LADO DO JOGADOR: recebe comandos do ADM (social/cmd/<meu ID>) — hoje só a mudança de patente; não dá diamantes de patente */
 (function wait(n){
- if(window.AFX&&AFX.AFS&&AFX.AFS.me&&window.firebase&&firebase.apps&&firebase.apps.length&&typeof mySet==='function'){
+ if(window.AFX&&AFX.AFS&&AFX.AFS.me&&window.firebase&&firebase.apps&&firebase.apps.length&&window.MFRANK&&typeof MFRANK.set==='function'){
   try{firebase.database().ref('social/cmd/'+AFX.AFS.me).on('child_added',function(s){var v=s.val()||{};s.ref.remove();
    if(v.k!=='rank')return;var p=Math.floor(+v.p);if(!(p>=0&&p<=99999))return;
-   try{mySet(p);localStorage.setItem('mc_rank',JSON.stringify({i:MY.i,p:MY.p,s:RKSEASON}));
-    var c=null;try{c=JSON.parse(localStorage.getItem('mc_rkclaim')||'null')}catch(e){}
-    localStorage.setItem('mc_rkclaim',JSON.stringify({s:RKSEASON,i:Math.max(MY.i,c&&c.s===RKSEASON?+c.i||0:0)}));
-    try{rkRefresh()}catch(e){}try{window.__rankChanged&&__rankChanged()}catch(e){}try{accUp()}catch(e){}try{AFX.say('PATENTE: '+RK[MY.i].n)}catch(e){}}catch(e){}})}catch(e){}return}
+    try{MFRANK.set(p)}catch(e){}})}catch(e){}return}
  if(n<600)setTimeout(function(){wait(n+1)},1000)})(0);
 })();
 </script>
