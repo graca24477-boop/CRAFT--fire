@@ -3954,7 +3954,13 @@ function specRoom(id,pw,invited){
   if(!r){say(err==='pw'?'SENHA INCORRETA':err==='inv'?'SALA SÓ POR CONVITE':err==='nospec'?'SALA NÃO PERMITE ESPECTADORES':err==='started'?'PARTIDA JÁ COMEÇOU':err==='sfull'?'LISTA DE ESPECTADORES CHEIA':err==='in'?'VOCÊ JÁ ESTÁ NA SALA':err==='none'?'SALA NÃO ENCONTRADA':err==='perm'?'ATUALIZE AS REGRAS DO FIREBASE':err==='off'?'SEM CONEXÃO ONLINE':'ERRO AO ENTRAR');return}
   RM.myPw='';const q=$('nlRq');if(q)q.style.display='none';enterRoom(r);say('VOCÊ ENTROU COMO ESPECTADOR')})}
 function enterRoom(r){RM.cur=r;RM.started='';MPF.rm.watch(r.id,onRoom);rpg('nlRo');
- clearInterval(RM.pollT);RM.pollT=setInterval(()=>{const c=RM.cur;if(!c||String(c.h)===myId())return;MPF.rm.get(c.id,v=>{if(v&&v.go&&v.go.mid&&RM.cur&&RM.cur.id===c.id&&RM.started!==v.go.mid)onRoom(v)})},2500)}
+ clearInterval(RM.pollT);
+ const sig=v=>MPF.rm.slots(v).map(x=>x?x.id+':'+x.rd:'_').join(',')+'|'+MPF.rm.specs(v).map(x=>x.id).join(',')+'|'+((v.go&&v.go.mid)||'');
+ RM.pollT=setInterval(()=>{const c=RM.cur;if(!c)return;MPF.rm.get(c.id,v=>{if(!v||!RM.cur||RM.cur.id!==c.id)return;
+  const host=String(c.h)===myId();
+  if(host){try{MPF.rm.setLast(v)}catch(e){}}
+  if(v.go&&v.go.mid&&!host&&RM.started!==v.go.mid){onRoom(v);return}
+  if(sig(v)!==sig(RM.cur))onRoom(v)})},1500)}
 function dropRoom(msg){clearInterval(RM.pollT);RM.pollT=0;try{rchatStop()}catch(e){}clearTimeout(RM.nullT);clearTimeout(RM.outT);RM.nullT=0;RM.outT=0;RM.leaving=1;try{MPF.rm.leave()}catch(e){}RM.cur=null;RM.leaving=0;if(msg)say(msg)}
 function onRoom(v){
  if(!RM.cur)return;
@@ -3976,8 +3982,8 @@ function onRoom(v){
  else if(RM.outT){clearTimeout(RM.outT);RM.outT=0}
  {const A=MPF.rm.slots(RM.cur).filter(Boolean),B=MPF.rm.slots(v).filter(Boolean);B.forEach(x=>{if(x.id!==me&&!A.some(y=>y.id===x.id))say(String(x.n).slice(0,10).toUpperCase()+' ENTROU NA SALA')});A.forEach(x=>{if(x.id!==me&&!B.some(y=>y.id===x.id))say(String(x.n).slice(0,10).toUpperCase()+' SAIU DA SALA')})}
  RM.cur=v;
- if(inSp&&!inSl&&v.go&&v.go.mid&&RM.started!==v.go.mid&&MPF.rm.now()-(+v.go.t||0)<20000){RM.started=v.go.mid;rmSpecLaunch(v);return}   // espectador: vai junto assistindo
- if(v.go&&v.go.mid&&RM.started!==v.go.mid&&String(v.h)!==me&&MPF.rm.now()-(+v.go.t||0)<20000){RM.started=v.go.mid;rmLaunch(v);return}
+ if(inSp&&!inSl&&v.go&&v.go.mid&&RM.started!==v.go.mid&&MPF.rm.now()-(+v.go.t||0)<45000){RM.started=v.go.mid;rmSpecLaunch(v);return}   // espectador: vai junto assistindo
+ if(v.go&&v.go.mid&&RM.started!==v.go.mid&&String(v.h)!==me&&MPF.rm.now()-(+v.go.t||0)<45000){RM.started=v.go.mid;rmLaunch(v);return}
  if($('nlRo').style.display==='block'&&$('nlRi').style.display!=='block')rmRoom()}
 // inicia a partida: usa o MESMO fluxo do Gladiadores (NETM_PENDING -> NETBEGIN -> startMatch); sem jogadores suficientes, bots como no Gladiadores
 function rmLaunch(r,plan){
@@ -4216,12 +4222,12 @@ function nlPodium(list,me){if(!list.length)return '';
   return `<div class="a" style="left:${L0}px;top:${bt}px;width:${w}px;height:${o.h}px;background:linear-gradient(180deg,${o.c},rgba(60,59,74,.95));border:4px solid ${o.c};box-sizing:border-box"><div class="a tx" style="left:0;width:${w}px;top:${o.h/2-46}px;text-align:center;font-size:96px;color:#16121f;text-shadow:none">${o.t}º</div></div>`
   +(j===0?`<div class="a tx" style="left:${L0}px;width:${w}px;text-align:center;top:${bt-336}px;font-size:60px;color:#ffc107">★</div>`:'')
   +`<div class="a" data-a="pfv:${u.id}" data-tav="${u.id}" style="left:${o.x-60}px;top:${bt-276}px;width:120px;height:120px;border:5px solid ${o.c};background:#ffc107">${head('#4a2a18','#c98a5a',110,av)}${ver?VBX:''}</div>`
-  +`<div class="a tx" data-a="pfv:${u.id}" style="left:${L0}px;width:${w}px;top:${bt-146}px;text-align:center;overflow:hidden;white-space:nowrap;font-size:44px;color:${isMe?'#ffc107':'#fff'}">${pfEsc(u.n)}</div>`
+  +`<div class="a tx" data-a="pfv:${u.id}" style="left:${L0}px;width:${w}px;top:${bt-146}px;text-align:center;overflow:hidden;white-space:nowrap;font-size:44px;color:${isMe?'#ffc107':'#fff'}">${pfEsc(u.n)}</div>`+`<div class="a" title="${u.on?'ONLINE':'OFFLINE'}" style="left:${o.x+28}px;top:${bt-194}px;width:30px;height:30px;border-radius:50%;border:5px solid #16121f;background:${u.on?'#3ddc84':'#8a8896'}"></div>`
   +`<div class="a" style="left:${o.x-w/2+20}px;top:${bt-92}px">${rbadge(k,78)}</div><div class="a tx" style="left:${o.x-w/2+110}px;top:${bt-82}px;font-size:34px;color:${o.c}">${k.n}</div><div class="a tx" style="left:${o.x-w/2+110}px;top:${bt-40}px;font-size:36px">${u.s} PTS</div>`}).join('')+'</div>'}
 window.NLTOP=function(list){const L=$('nlPlL');if(!L)return;const me=String(AFS.me);
  L.innerHTML=nlPodium(list,me)+list.map((u,i)=>{(window.__pfN=window.__pfN||{})[u.id]=u.n;const k=RK[Math.max(0,Math.min(RK.length-1,u.rk|0))],isMe=String(u.id)===me,pos=i+1,bc=pos===1?'#ffc107':pos===2?'#c9ccd1':pos===3?'#cd7f32':isMe?'#ffc107':'rgba(60,59,74,.95)',ver=isMe?window.afMeVer:(window.afVer&&afVer(u.id)),av=TOPAV[u.id]||(isMe&&typeof MYAV!=='undefined'?MYAV:null);
   if(pos<=3)return '';
-  return `<div style="position:relative;box-sizing:border-box;width:2080px;height:108px;margin:0 0 12px 20px;border:3px solid ${bc};background:rgba(92,90,106,.9)"><div class="a tx" style="left:${pos>9?(pos>99?20:36):60}px;top:32px;font-size:44px;color:${pos<4?bc:'#fff'}">${pos}</div><div class="a" data-a="pfv:${u.id}" data-tav="${u.id}" style="left:168px;top:8px;width:88px;height:88px;border:4px solid ${bc};background:#ffc107">${head('#4a2a18','#c98a5a',80,av)}${ver?VBX:''}</div><div class="a tx" data-a="pfv:${u.id}" style="left:310px;top:30px;width:900px;overflow:hidden;white-space:nowrap;font-size:50px">${pfEsc(u.n)}</div><div class="a" style="left:1258px;top:12px">${rbadge(k,78)}</div><div class="a tx" style="left:1356px;top:34px;font-size:40px">${k.n}</div><div class="a tx" style="left:1884px;top:34px;font-size:44px">${u.s}</div></div>`}).join('')||'<div class="a tx" style="left:60px;top:40px;font-size:44px;color:#b0aebb">NENHUM JOGADOR AINDA</div>';
+  return `<div style="position:relative;box-sizing:border-box;width:2080px;height:108px;margin:0 0 12px 20px;border:3px solid ${bc};background:rgba(92,90,106,.9)"><div class="a tx" style="left:${pos>9?(pos>99?20:36):60}px;top:32px;font-size:44px;color:${pos<4?bc:'#fff'}">${pos}</div><div class="a" data-a="pfv:${u.id}" data-tav="${u.id}" style="left:168px;top:8px;width:88px;height:88px;border:4px solid ${bc};background:#ffc107">${head('#4a2a18','#c98a5a',80,av)}${ver?VBX:''}</div><div class="a tx" data-a="pfv:${u.id}" style="left:310px;top:30px;width:760px;overflow:hidden;white-space:nowrap;font-size:50px">${pfEsc(u.n)}</div><div class="a tx" style="left:1080px;top:44px;font-size:28px;color:${u.on?'#3ddc84':'#8a8896'}">${u.on?'ONLINE':'OFFLINE'}</div><div class="a" style="left:1258px;top:12px">${rbadge(k,78)}</div><div class="a tx" style="left:1356px;top:34px;font-size:40px">${k.n}</div><div class="a tx" style="left:1884px;top:34px;font-size:44px">${u.s}</div></div>`}).join('')||'<div class="a tx" style="left:60px;top:40px;font-size:44px;color:#b0aebb">NENHUM JOGADOR AINDA</div>';
  try{if(L.scrollTop<5){const m=L.querySelector('[data-tav="'+me+'"]');if(m&&m.parentNode)L.scrollTop=Math.max(0,m.parentNode.offsetTop-240)}}catch(e){}};
 window.NLTOPAV=function(id,av){TOPAV[id]=av;const e=document.querySelector('#nlPlL [data-tav="'+id+'"]');if(e)e.innerHTML=head('#4a2a18','#c98a5a',80,av)+((String(id)===String(AFS.me)?window.afMeVer:(window.afVer&&afVer(id)))?VBX:'')};
 const TPFL='<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M14 6v54" stroke="#ffc107" stroke-width="8"/><path d="M18 8h36l-9 13 9 13H18z" fill="#ffc107"/></svg>',
@@ -6139,17 +6145,25 @@ function initSocial(db){
   var TOPAVC={},topBusy=0;
   window.__topLoad=function(){
     if(!SOC||!ST.on||topBusy)return;topBusy=1;
-    SOC.child('top').orderByChild('s').limitToLast(100).once('value').then(function(sn){
-      topBusy=0;var a=[],me=String(AX().AFS.me);
-      sn.forEach(function(c){var v=c.val();if(v&&/^\d{6,10}$/.test(c.key))a.push({id:c.key,n:String(v.n||'JOGADOR'),rk:+v.rk||0,rp:+v.rp||0,s:+v.s||0})});
-      var mine=window.NLTOPME?NLTOPME():null;
-      var j=a.findIndex(function(x){return x.id===me});
-      if(mine){if(j>=0)a[j]=mine;else a.push(mine)}                      // eu sempre apareço com meus pontos atuais
-      a.sort(function(x,y){return y.s-x.s||(String(x.n)<String(y.n)?-1:1)});
-      window.NLTOP&&NLTOP(a);
-      a.slice(0,40).forEach(function(u){
-        if(TOPAVC[u.id]){window.NLTOPAV&&NLTOPAV(u.id,TOPAVC[u.id]);return}
-        SOC.child('users/'+u.id+'/av').once('value').then(function(s){var v=s.val();if(v){TOPAVC[u.id]=v;window.NLTOPAV&&NLTOPAV(u.id,v)}}).catch(function(){})})
+    Promise.all([SOC.child('top').orderByChild('s').limitToLast(1000).once('value'),SOC.child('online').once('value').catch(function(){return null})]).then(function(rs){
+      var sn=rs[0],osn=rs[1];
+      topBusy=0;var a=[],me=String(AX().AFS.me),have={},missing=[];
+      sn.forEach(function(c){var v=c.val();if(v&&/^\d{6,10}$/.test(c.key)){have[c.key]=1;a.push({id:c.key,n:String(v.n||'JOGADOR'),rk:+v.rk||0,rp:+v.rp||0,s:+v.s||0})}});
+      /* [FIX RANKING] quem está online mas ainda não tem registro no ranking também entra (com os pontos do perfil dele) */
+      if(osn)osn.forEach(function(c){if(/^\d{6,10}$/.test(c.key)&&!have[c.key]){var o=c.val()||{};missing.push({id:c.key,n:String(o.n||'JOGADOR')})}});
+      var fin=function(extra){
+        extra.forEach(function(u){if(!have[u.id]){have[u.id]=1;a.push(u)}});
+        var mine=window.NLTOPME?NLTOPME():null;
+        var j=a.findIndex(function(x){return x.id===me});
+        if(mine){if(j>=0)a[j]=mine;else a.push(mine)}                      // eu sempre apareço com meus pontos atuais
+        a.forEach(function(x){x.on=x.id===me?true:!!ONL[x.id]});          // ONLINE / OFFLINE de cada jogador
+        a.sort(function(x,y){return y.s-x.s||(String(x.n)<String(y.n)?-1:1)});
+        window.NLTOP&&NLTOP(a);
+        a.slice(0,40).forEach(function(u){
+          if(TOPAVC[u.id]){window.NLTOPAV&&NLTOPAV(u.id,TOPAVC[u.id]);return}
+          SOC.child('users/'+u.id+'/av').once('value').then(function(s){var v=s.val();if(v){TOPAVC[u.id]=v;window.NLTOPAV&&NLTOPAV(u.id,v)}}).catch(function(){})})};
+      if(!missing.length)return fin([]);
+      Promise.all(missing.slice(0,60).map(function(m){return Promise.all([SOC.child('users/'+m.id+'/rk').once('value'),SOC.child('users/'+m.id+'/rp').once('value')]).then(function(r){var p=+r[1].val()||0;return{id:m.id,n:m.n,rk:+r[0].val()||0,rp:p,s:p}}).catch(function(){return{id:m.id,n:m.n,rk:0,rp:0,s:0}})})).then(fin,function(){fin([])});
     },function(){topBusy=0});
   };
   setInterval(function(){var e=document.getElementById('nlPl');if(e&&e.style.display==='block')window.__topLoad()},45000);
@@ -6724,7 +6738,8 @@ MPF.rm={
           if(err){try{SOC.child('rjk/'+id+'/'+me).remove()}catch(x){}return cb(null,rmPerm(err)?(invited?'inv':'pw'):'err')}
           if(!ok)return claim();
           RMX.rid=id;RMX.host=false;RMX.slot=i;ref.onDisconnect().remove();if(!invited)SOC.child('rjk/'+id+'/'+me).onDisconnect().remove();
-          cb(v,'')},false)
+          var pv=Object.assign({},v),pp={};sl.forEach(function(x,k){if(x)pp[k]={id:x.id,n:x.n,rd:x.rd}});pp[i]={id:me,n:String(myName()).slice(0,24),t:sNow(),rd:0};pv.p=pp;RMX.last=pv;
+          cb(pv,'')},false)
       }
       if(!invited)SOC.child('rjk/'+id+'/'+me).set(rmHash(id,v.pw?pw:'')).then(claim,function(e){cb(null,rmPerm(e)?'perm':'err')});
       else claim()
@@ -6815,7 +6830,14 @@ MPF.rm={
     if(n===2&&(ix[0]>>1)===(ix[1]>>1)){var p=R[i===ix[0]?ix[1]:ix[0]];return{mode:'duo',mid:mid,role:role,lead:i===ix[0],ally:{id:p.id,n:p.n},team:i>>1}}
     return{mode:'quad',mid:mid,role:role,slot:i,roster:R}
   },
+  setLast:function(v){RMX.last=v},
   start:function(cb){
+    var id0=RMX.rid;if(!RMX.last||!RMX.host||!id0||!AX()||!SOC)return cb(null,'host');
+    /* [FIX SALA] lê a sala de novo no servidor: o convidado que acabou de entrar sempre entra na partida */
+    var go=function(){MPF.rm.start2(cb)};
+    SOC.child('rooms/'+id0).once('value').then(function(s){var f=rmFix(s);if(f&&RMX.rid===id0)RMX.last=f;go()},go)
+  },
+  start2:function(cb){
     var v=RMX.last,id=RMX.rid;if(!v||!RMX.host||!id||!AX())return cb(null,'host');
     var me=String(AX().AFS.me),sl=rmSlots(v);
     
