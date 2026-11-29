@@ -2894,7 +2894,11 @@ window.FREEMIX=false;
 /* LIBERAR TUDO (painel ADM): enquanto ligado, o inventário responde "tenho" pra qualquer item (nada é gravado) */
 try{Object.defineProperty(OWN,'includes',{value:function(x){return window.__unlockAll===true?true:Array.prototype.includes.call(this,x)},enumerable:false,configurable:true,writable:true})}catch(e){}
 window.__setUnlockAll=function(on){on=!!on;if(window.__unlockAll===on)return;window.__unlockAll=on;try{vPaint('cf');vPaint('lj')}catch(e){}try{emPaint('cf');emPaint('lj')}catch(e){}try{window.eqFix&&eqFix()}catch(e){}try{say(on?'TUDO LIBERADO PELO ADM':'LIBERAÇÃO ENCERRADA')}catch(e){}};
-const EQ0={0:99,1:DEFP(1),2:DEFP(2),3:DEFP(3),4:DEFP(4),5:98,6:DEFP(6),7:DEFP(7)};
+/* [SÓ A COBRA] todas as outras skins (trajes) e as roupas que vinham delas saíram do jogo. Fica só a skin da COBRA (Dino Verde, id 25), liberada pra todo mundo. As camisas de time (Argentina, Brasil, Brasil Seleção) e as demais peças soltas continuam. */
+{const gone=new Set(CAT[0].filter(o=>o.id!==25).map(o=>o.id));
+ CAT[0]=CAT[0].filter(o=>o.id===25);CAT[0].forEach(o=>{o.d=1;o.nos=0});
+ for(let k=1;k<=7;k++)CAT[k]=CAT[k].filter(o=>o.ps==null||!gone.has(o.ps))}
+const EQ0={0:25,1:DEFP(1),2:DEFP(2),3:DEFP(3),4:DEFP(4),5:98,6:DEFP(6),7:DEFP(7)};
 let EQ=Object.assign({},EQ0);try{EQ=Object.assign({},EQ0,JSON.parse(localStorage.getItem('mc_eq')||'{}'))}catch(e){}
 const V={cf:{slot:0,rar:0,q:'',sel:-1,eq:EQ},lj:{slot:0,rar:0,q:'',sel:-1}};
 const FIG=["..HH..",".HHHH.",".HHHH.","..HH..","BBBBBB","BBBBBB","BBBBBB","LL..LL","LL..LL"];
@@ -3126,7 +3130,7 @@ function mixSkin(){return null}
 let curSrc='',curCode='';function setSk(src){if(src&&src!==curSrc&&window.setSkin){curSrc=src;setSkin(src)}}
 function showCode(code){curCode=code;const u=compose(code,()=>{if(curCode===code){const x=compose(code);if(x)setSk(x)}});const s0=u||baseSrc(code);if(s0)setSk(s0)}
 function skinOf(id,parts){if(parts===undefined)parts=partsOf();const b=baseSrc(id);if(!b)return b;return compose(skinCode(id,parts),()=>{try{applyEq()}catch(e){}})||b}
-function applyEq(){if(ITEM(EQ[0]))showCode(skinCode(EQ[0],partsOf()))}
+function applyEq(){if(EQ[0]!==25)EQ[0]=25;if(ITEM(EQ[0]))showCode(skinCode(EQ[0],partsOf()))}
 function vPrev(P,o){if($(P==='lj'?'nlLj':'nlCf').style.display!=='block')return;if(window.__gst&&window.__gst!=='lobby'){try{applyEq()}catch(e){}return}
  let b=EQ[0],pr=P==='lj'?{}:partsOf();
  if(o){if(o.k){pr=Object.assign({},partsOf());pr[o.k]=o.ps==null?null:o.ps}else b=o.id}
@@ -3143,6 +3147,11 @@ function vPrev(P,o){if($(P==='lj'?'nlLj':'nlCf').style.display!=='block')return;
 PANTS_SRC[106]='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAFbElEQVR4nO2az08bRxTHv4NsJdgc1sjGYDCE0iLVqMgIhRyQXKSmUiVUwrl/ALn20P4J+SPCH1CpN8eRe4uE1FIVRxaWhbdtJErA8RJ7LduVYmjqw/SwnmF3WdtrvGu7YT+S5d2ZnR/vzXtvZnaWoAPxRJKyayEYQmhuCtLpOWpFCQDw7ffftS3/+s/fSac2BsmImYcia6tc+OlxH09jvKtWDH9Woh4IK3GZeWh63Ae53uD3br8f0+M+iAAX9J+LC02Zux6P5UqwA1MWAAByLgu53kChUkWjXNbk6YVvlXZT4okkDSwt22IFHS1ACIZQqFQhBEMAALneaPp/hD9z1+Oxul8cJnzA60aj2QcrMeUCzPzlXBaBpeVrShnzjRuWs8IFhGAIAa+bx569g0NaK0rY3tq0JLiacgFm8kIwxK+l03MArYXvlGeWWlHirgco8cdKdzClADbl1YqS5poRnAwa/qxCrfSA1w1AmYWsUALZOzikgFYgANy8AUXrzPyj4Qlk8iVEwxN4eSjyZ1qVZ+mRtVVuNaG5KYiptOZ55ueLk5MEUEzd7fdjfSFM9o/zVN1uJl/C+kKYAEqMEIIhbDxY4feRtVXI9QbkXLajqxjGACEYQq0oaZTABQhPoFEuo+B1w+33A1BiAytjVBdbP7BYMj3uA5r1bTxYIfvHecr8nAnEyrx6+5ZKp+coeN2KJTTbZ+n3VyIoVKo8NkTWVpttlUzFiRF1p4UWUVbOZfHJ0TPUihIy+RI+X4tCTKW5OQaWlg3rMFKIEesLYcL8/MuvHnLhC5Uqn3UWJydJrSihUKkiNDcFud7A/ZUIV2hoboovzvQWwqxczd7BIY0nkrRjDHD7/XjkecMFlXNZ4MUuz2dKYNagp1aUIKbSfP3QKJdRqFQhptIaBa0vhAl7Ti08AD6S21ubRK43IKbSvJ6XhyIy+RJ3LzGV5sKry+4f52n93/eU/bM8F+ukvtMMOZcFvt4B+QWgJ7uAByB3dkC/AJ49/0mzJG5VBwDN/qEditBV7h76QKceWd5OUUJgaZkrQY1RoGQzSjyRpK5Wvstgo4/8K5BvHivXP2wAWMQjzxv8WlfMX85l2wqmbsOoPRYHxFQaMrSjblTf9tYmiSeSlOWrY8D+cZ4yRbH8eCJJC95VNMpliLmrdQQBYMsmows0o9zrAqddXSxPnT4UChiqxmdmZjQKyf9xpC0wJrTv8M+UAgB9v6tJJnd2AAC1z/5uW1wQ2tdfpX5N/4QXT7TtPHzclUJN7wY/VBwFDLoDg4ZAvFR8KjKqpIiXQGQUS4FR5OTL9qXFS1Q/DRtmRU9m8fovZdq899FTZObPLOt0N/hI2cRegAlvIZn5M9zDU349rLisFj56Msuvh1lwhqk3Qt1wU6GjJ7PIzJ/1XYHXFdC0iKPSBQjpzxpFLTQAjSL0ed1TbpvLFUApBSGE/5sSPjIKUONdYDfoR14NC6Q3haB9+RFAEV6N/l4PpZT//u+M6IXoxuxjsZjV/ek7LiOBzSghFovhwsLDDzW9+715bjQLaBXUewwAriJ+v6dOF31X66mCGj62pid9hlK6AUJu8V6AkMG+iHBwcHBwcHBwcHBwcHBwcBgYlr8T6PX7AqvP/ztxe98INXEUMOgODBor/Ona8VC7bwvYQQx7tV7t8Wit0/l/J/piAerTJyb4sByrWX48DkAz+kaC9uvU2Qy2WoD+pHlYRl2NLRYAtBZWHwPsPv/vhC0KaHXcprYEZh12n/93whYXIGPClemLBrNBXfladBhcwt5ZgAmvU4JGQQOmfwshtRLES2PLGAC2BUEArb8/tOG7xJvSswJ6/b4Av/3Yaxd64tbvBf4DFbPOVJ8qZhMAAAAASUVORK5CYII=';
 {const im=new Image();im.onload=()=>{const k=im.width/64,c=document.createElement('canvas');c.width=16;c.height=32;const g=c.getContext('2d');g.imageSmoothingEnabled=false;const d=(sx,sy,w,h,dx,dy)=>g.drawImage(im,sx*k,sy*k,w*k,h*k,dx,dy,w,h);d(20,20,8,12,4,8);d(20,36,8,12,4,8);d(44,20,4,12,0,8);d(36,52,4,12,12,8);FIGC[106]=c.toDataURL();vPaint('cf');vPaint('lj')};im.src=PANTS_SRC[106]}
 {const im=new Image();im.onload=()=>{const k=im.width/64,c=document.createElement('canvas');c.width=16;c.height=32;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#d9a77b';g.fillRect(4,0,8,8);const d=(sx,sy,w,h,dx,dy)=>g.drawImage(im,sx*k,sy*k,w*k,h*k,dx,dy,w,h);d(8,0,8,8,4,-0);d(8,8,8,8,4,0);d(40,8,8,8,4,0);FIGC[105]=c.toDataURL();vPaint('cf');vPaint('lj')};im.src=PANTS_SRC[105]}
+/* ===== CAMISAS DE TIME NOVAS: Flamengo (111) e Palmeiras (112) — liberadas pra todos no cofre (aba CAMISA) ===== */
+PANTS_SRC[111]='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABQ0lEQVR4Xu3aMQrCMBTG8SqOnkAUnBUP4OLk5EU8hudw9RBO7h5AnBUE3cVdydDSFu2jfX2tJP/fomCpeV+StjSJIgAAAAAAEJpO3QWfB4O35pzT+72wTfnzT3abzN91lutSNXU1jfUBAfjQixql5ss3v+b8/PXKHH7s93+20x3rfo8/nfR3Dema0tOcvEhckFNUvCQfZN1MAkj3Xlx81R7VhOdMn8/CzEwCSBvt99FttapcSP42V9py3W4Aw8UiaYC2Ny2Yj4DrbJa0+3G5WNSgYh7A+HRiBMSCHAGu6Kp3gCY08iSYfib4N40E8M+CDwAAAAAAAIRHvTZYt7rX/yXBvxEiAGmI+K71a4D1niKJ+dKYxHr9X9J6ANoVY2n9X9L6FHgftqptdWW3xeUFfxEkAGmO+I4AfO9hCQFICfku+AA+PWJTgB5npCAAAAAASUVORK5CYII=';
+PANTS_SRC[112]='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABXUlEQVR4Xu3aMU/CQBTA8atx4wO4oF9EEgcc3UgYGBk0TowmDg4OJo5OBj5ANzZHOpjop3BTFnZYWDDXBANN4/W4Pq5c/7+FhrTl3rt3L1BOKQAAAAAAUDdR2QE3eu2Vyz0XcfLvmLL3n/e7Wx8XXd5YxXTkMtgQkIAQZtGF1XrJk7fmx08n6qr9vnX6W3KhOvczl7HuxNRTRCpAB6oDXvMVfBHHRU7axWYSfMx8USIJ+Hx4UWfNpvqK++k4Pp5f09fW3W3Rce2NyBLQwZ9ed/6CiBbLvQVkS6QJVomXJnhIRHrAz2isvqfTdClo6+PNZVEVIj0gL3j9XhWJVMD546CKseYSqYBDIlIBZcr+3LUVxYntJQAAAAAAIHDOj8XLVvb//ya1fyRGAkwlEjrvPUB6T5FJ7SuABJhKJHQkIPQZNiEBpgyFjgSEPsMmtU+A96/Cq8nQaXu97fb4rF8KT048SL2zmwAAAABJRU5ErkJggg==';
+CAT[4].push({id:111,n:'Camisa do Flamengo',p:0,r:4,d:1,k:4,ps:111},{id:112,n:'Camisa do Palmeiras',p:0,r:4,d:1,k:4,ps:112});
+[111,112].forEach(id=>{const im=new Image();im.onload=()=>{const k=im.width/64,c=document.createElement('canvas');c.width=16;c.height=32;const g=c.getContext('2d');g.imageSmoothingEnabled=false;const d=(sx,sy,w,h,dx,dy)=>g.drawImage(im,sx*k,sy*k,w*k,h*k,dx,dy,w,h);d(20,20,8,12,4,8);d(20,36,8,12,4,8);d(44,20,4,12,0,8);d(36,52,4,12,12,8);d(44,36,4,12,0,8);d(52,52,4,12,12,8);FIGC[id]=c.toDataURL();vPaint('cf');vPaint('lj')};im.src=PANTS_SRC[id]});
 /* ===== BARBINHA (peça de Rosto, id 103): cabeça da skin padrão + barba desenhada em pixel; vira PANTS_SRC[103] como as outras peças ===== */
 (()=>{let tries=0;const BEARD='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAxElEQVR4nO3WvYqEMBSG4ezeiteyl68Ef8qIFoKIhZ1YyLvNjmgzU8zCIvs+kCLkFPnCIUkIkqT/6+OvN/CulBLP1rMse5rx83e3I0l6S4yRfd+JMVKWJT+3/GM8EEIgpcQ8zwB0Xce6rk9fhFtIKXG2LAsAMcYj3DiObNvGubaua6qquv8BhBACQFEUNE0DwDAMpJQugfu+v8xf/QduBb6OcG3bXjoiz3MApmk6as7dIUmSJEmSJEmSJEmSJEmSJEmS9A2XLMaVxVTJ7gAAAABJRU5ErkJggg==';const bdEnd=st=>{window.__bdSt=st;const w=window.__bdW||[];window.__bdW=[];w.forEach(e=>{try{if(!e[1])return;const u=compose(e[0],e[1]);if(u)e[1](u)}catch(x){}})};
  const mk=()=>{const ds=window.SKIN_DEFSRC;if(!ds){if(++tries<80)setTimeout(mk,250);else bdEnd(2);return}
@@ -3185,7 +3194,7 @@ if(MY.i===RK.length-1&&!OWN.includes('e:slam')){OWN.push('e:slam');try{localStor
 if(EQ[5]===101&&!OWN.includes(101)){OWN.push(101);try{localStorage.setItem('mc_inv',JSON.stringify(OWN))}catch(e){}}   /* quem já usava a calça angelical continua com ela no cofre */
 if(!OWN.includes(EQ[0])&&EQ[0]!==99)EQ[0]=99;
 /* peça equipada que o jogador NÃO tem (ex.: prévia da camisa do Mestre) volta para a padrão antes de entrar em partida */
-window.eqFix=function(){try{let ch=0;for(let k=1;k<=7;k++){const id=EQ[k];if(id==null)continue;const o=ITEM(id);if(!o)continue;if(!(o.d||OWN.includes(id)||(o.k&&(window.FREEMIX!==false||(o.ps!=null&&OWNS(o.ps)))))){EQ[k]=DEFP(k);ch=1}}if(ch)localStorage.setItem('mc_eq',JSON.stringify(EQ))}catch(e){}};
+window.eqFix=function(){try{let ch=0;if(EQ[0]!==25){EQ[0]=25;ch=1}for(let k=1;k<=7;k++){const id=EQ[k];if(id==null)continue;const o=ITEM(id);if(!o){EQ[k]=DEFP(k);ch=1;continue}if(!(o.d||OWN.includes(id)||(o.k&&(window.FREEMIX!==false||(o.ps!=null&&OWNS(o.ps)))))){EQ[k]=DEFP(k);ch=1}}if(ch)localStorage.setItem('mc_eq',JSON.stringify(EQ))}catch(e){}};
 try{eqFix()}catch(e){}
 for(let k=1;k<=7;k++){const it=ITEM(EQ[k]);if(!it||it.k!==k||!(it.d||OWN.includes(it.id)||(window.FREEMIX!==false&&it.k)||(it.ps!=null&&OWNS(it.ps))))EQ[k]=DEFP(k)}
 applyEq();
@@ -3200,12 +3209,9 @@ const SR_PR=[
  {k:'d50',t:'d',a:50,p:3,n:'50 DIAMANTES',r:3},{k:'d20',t:'d',a:20,p:15,n:'20 DIAMANTES',r:2},{k:'d10',t:'d',a:10,p:60,n:'10 DIAMANTES',r:2}];
 const SR_PRD=[   /* DIAMANTES ROYALE (soma = 100%) · Dino Verde saiu do sorteio (quem já tem continua com ele no cofre) */
  {k:'x100',t:'d',a:100,p:4,n:'100 DIAMANTES',r:3},{k:'x50',t:'d',a:50,p:10,n:'50 DIAMANTES',r:3},
- {k:'x20',t:'d',a:20,p:20,n:'20 DIAMANTES',r:2},{k:'x10',t:'d',a:10,p:22,n:'10 DIAMANTES',r:2},
- {k:'x5',t:'d',a:5,p:16,n:'5 DIAMANTES',r:1},
- {k:'e1',t:'e',id:'shootdance',p:2},{k:'e2',t:'e',id:'dangerous',p:2},
- /* SKINS QUE SAÍRAM DO COFRE: agora só aqui (24% no total) */
- {k:'s30',t:'s',id:30,p:3},{k:'s31',t:'s',id:31,p:3},{k:'s32',t:'s',id:32,p:3},{k:'s33',t:'s',id:33,p:3},
- {k:'s34',t:'s',id:34,p:3},{k:'s35',t:'s',id:35,p:3},{k:'s120',t:'s',id:120,p:3},{k:'s121',t:'s',id:121,p:3}];
+ {k:'x20',t:'d',a:20,p:26,n:'20 DIAMANTES',r:2},{k:'x10',t:'d',a:10,p:30,n:'10 DIAMANTES',r:2},
+ {k:'x5',t:'d',a:5,p:26,n:'5 DIAMANTES',r:1},
+ {k:'e1',t:'e',id:'shootdance',p:2},{k:'e2',t:'e',id:'dangerous',p:2}];
 [SR_PR,SR_PRD].forEach(L=>{L.forEach(o=>{if(o.t==='s'){const it=ITEM(o.id);o.n=it.n.toUpperCase();o.r=it.r}else if(o.t==='e'){const em=window.EMO&&EMO.list.find(x=>x.id===o.id);o.n='EMOTE '+(em?em.n:o.id.toUpperCase());o.r=em?em.r:4}});if(L.reduce((a,o)=>a+o.p,0)!==100)console.error('SORTE ROYALE: soma != 100')});
 let SR_SEL='',SRB=false,SR_TAB='s';
 const srBase=()=>SR_TAB==='d'?SR_PRD:SR_TAB==='s'?SR_PR:[];
@@ -4902,7 +4908,9 @@ function specDmgShow(F,d){try{if(!(d>0))return;if(!((AR.on&&PHP<=0)||window.__WA
 /* AUSENTE = o jogador voltou ao lobby / caiu. Vale pra sempre nesta partida (até chegarem dados novos dele) — antes ele "revivia" parado a cada rodada */
 function netAbsent(F,r,now){
  if(r.left||r.gone)return true;
- if(now-(r.t||F.t0)>12000)return true;
+ /* [FIX] o outro celular ainda carregando a partida NÃO conta como "saiu": se ele nunca mandou dado, espera até 60 s; se já mandou, 15 s sem sinal */
+ if(r.t==null){if(now-(F.t0||now)>60000)return true}
+ else if(now-r.t>15000)return true;
  const M=window.NETM;
  if(M&&M.mode==='quad'&&F.bot!=null&&M.hostSlot){            /* bot hospedado por um jogador que saiu: some junto com ele */
   const hs=M.hostSlot[F.bot],hr=hs!=null?M.roster[hs]:null,h=hr&&hr.id?M.rh[hr.id]:null;
