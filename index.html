@@ -693,46 +693,6 @@ window.__LD={show:show,cancel:cancel,active:function(){return on},boot:function(
 show({img:'a',title:'CRAFT FIRE',sub:'ENTRANDO NO JOGO',ms:8000,tip:'geral',boot:true});
 })();
 
-/* ===== SISTEMA DE KEY (KeyGate) =====
-   O jogador gera a key no site KeyGate e cola aqui. O jogo pergunta ao KeyGate se a key vale.
-   Contrato esperado do site:  GET <KG_BASE>/api/validate?key=XXXX  ->  {"valid":true,"expiresAt":<ms>}  (ou "remainingSeconds") */
-(function(){
-var KG_BASE='https://8328-iolwnmsu5i2oadc41yt06-14d9f7e9.us5.manus.computer',KG_SITE=KG_BASE+'/',LS='mc_kg';
-function rd(){try{return JSON.parse(localStorage.getItem(LS)||'null')}catch(e){return null}}
-function wr(o){try{if(o)localStorage.setItem(LS,JSON.stringify(o));else localStorage.removeItem(LS)}catch(e){}}
-function okLocal(){var o=rd();return !!(o&&o.k&&o.e>Date.now())}
-function parseExp(j){var e=j.expiresAt!=null?j.expiresAt:(j.expires_at!=null?j.expires_at:j.expiry);
- if(typeof e==='string'&&isNaN(+e))e=Date.parse(e);e=+e;if(e&&e<1e12)e*=1000;
- var r=j.remainingSeconds!=null?j.remainingSeconds:(j.remaining_seconds!=null?j.remaining_seconds:j.remaining);
- if((!e||isNaN(e))&&r!=null&&!isNaN(+r))e=Date.now()+(+r)*1000;return (e&&!isNaN(e))?e:0}
-function check(k){var c=new AbortController(),t=setTimeout(function(){c.abort()},12000);
- return fetch(KG_BASE+'/api/validate?key='+encodeURIComponent(k),{signal:c.signal,cache:'no-store'}).then(function(r){clearTimeout(t);
-  if(!r.ok&&r.status!==400&&r.status!==401&&r.status!==403&&r.status!==404)throw 0;return r.json().catch(function(){return {}})}).then(function(j){
-  var v=j.valid===true||j.ok===true||j.success===true||j.status==='active'||j.status==='valid';
-  if(!v)return {ok:0,msg:'KEY INVÁLIDA OU EXPIRADA'};var e=parseExp(j);if(!e||e<=Date.now())return {ok:0,msg:'KEY EXPIRADA'};return {ok:1,e:e}}).catch(function(){clearTimeout(t);return {ok:0,net:1,msg:'NÃO CONSEGUI FALAR COM O KEYGATE. TENTE DE NOVO'}})}
-var g=null;
-function fmt(ms){var s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h+'H '+('0'+m).slice(-2)+'MIN'}
-function show(msg){if(g||!document.body)return;
- var st=document.createElement('style');st.textContent='#kgate{position:fixed;inset:0;z-index:2147483000;background:#0b0b12;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6vh;font-family:Silkscreen,monospace;text-transform:uppercase;padding:2vh}#kgate .kt{font-size:min(7vh,9vw);color:#ffc107}#kgate .ks{font-size:min(3vh,4.4vw);color:#b0aebb;text-align:center;max-width:86vw}#kgate input{font:inherit;font-size:min(4vh,5.6vw);width:min(86vw,640px);padding:1.4vh;background:#1b1b24;border:.5vh solid #3a3a46;color:#fff;text-align:center;text-transform:none;border-radius:0;outline:0}#kgate input:focus{border-color:#ffc107}#kgate .kb{font:inherit;font-size:min(4vh,5.6vw);font-weight:700;width:min(86vw,640px);padding:1.4vh 0;border:0;border-bottom:1vh solid #c47a00;background:linear-gradient(#ffe370,#ffb800 55%,#f29c00);color:#1a1208;cursor:pointer;border-radius:0}#kgate .k2{background:#3a3a46;border-bottom-color:#22222c;color:#fff;font-size:min(3vh,4.4vw)}#kgate .ke{min-height:1.3em;font-size:min(3vh,4.4vw);color:#ff6a6a;text-align:center}';
- document.head.appendChild(st);g=document.createElement('div');g.id='kgate';
- g.innerHTML='<div class="kt">CRAFT FIRE</div><div class="ks">COLE SUA KEY PARA JOGAR. GERE UMA KEY GRÁTIS NO SITE KEYGATE.</div><input id="kgi" placeholder="COLE A KEY AQUI" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="kb" id="kgb">ENTRAR</button><button class="kb k2" id="kgs">GERAR KEY NO SITE</button><div class="ke" id="kge"></div>';
- document.body.appendChild(g);var i=g.querySelector('#kgi'),e=g.querySelector('#kge'),b=g.querySelector('#kgb');e.textContent=msg||'';
- ['keydown','keyup','keypress'].forEach(function(n){i.addEventListener(n,function(ev){ev.stopPropagation();if(n==='keydown'&&ev.key==='Enter')go()})});
- ['pointerdown','pointermove','pointerup','touchstart','touchmove'].forEach(function(n){g.addEventListener(n,function(ev){ev.stopPropagation()})});
- g.querySelector('#kgs').onclick=function(){window.open(KG_SITE,'_blank')};
- var busy=0;function go(){if(busy)return;var k=i.value.trim();if(!k){e.style.color='#ff6a6a';e.textContent='COLE A SUA KEY';return}
-  busy=1;b.textContent='CONFERINDO…';e.style.color='#ffc107';e.textContent='';
-  check(k).then(function(r){busy=0;b.textContent='ENTRAR';if(r.ok){wr({k:k,e:r.e,c:Date.now()});hide();return}e.style.color='#ff6a6a';e.textContent=r.msg})}
- b.onclick=go}
-function hide(){if(g){g.remove();g=null}}
-/* confere a key guardada ao abrir e depois de tempos em tempos; quando acaba, volta para a tela da key */
-function tick(){var o=rd();if(!o||!o.k||o.e<=Date.now()){wr(null);show(o?'SUA KEY EXPIROU. GERE OUTRA':'');return}}
-function recheck(){var o=rd();if(!o||!o.k)return;check(o.k).then(function(r){if(r.ok){o.e=r.e;wr(o)}else if(!r.net){wr(null);show('SUA KEY NÃO VALE MAIS')}})}
-window.__kgOk=okLocal;window.__kgLeft=function(){var o=rd();return o?Math.max(0,o.e-Date.now()):0};window.__kgFmt=fmt;
-function start(){if(!okLocal())show('');else recheck();setInterval(tick,5000);setInterval(recheck,300000)}
-if(document.body)start();else document.addEventListener('DOMContentLoaded',start)
-})();
-
 /* ===== TELA CHEIA + PAISAGEM: botão no início (carregamento / chave) e nas configurações ===== */
 (function(){
 var d=document,de=d.documentElement,bt=d.createElement('button'),ts=d.createElement('div'),tt=0;
