@@ -1,16 +1,5 @@
 {
-  "name": "craft-fire-server",
+  "name": "painel-adm",
   "version": "1.0.0",
-  "description": "Servidor online do CRAFT FIRE",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js"
-  },
-  "dependencies": {
-    "express": "^4.21.2",
-    "ws": "^8.18.0"
-  },
-  "engines": {
-    "node": ">=20"
-  }
+  "scripts": { "start": "node server.js" }
 }
