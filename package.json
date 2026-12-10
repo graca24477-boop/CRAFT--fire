@@ -1,13 +1,18 @@
-
 {
-  "name": "ruby-fire-server",
+  "name": "ruby-fire-online-server",
   "version": "1.0.0",
+  "private": true,
+  "description": "Servidor MQTT via WebSocket para salas multiplayer do Ruby Fire",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
+    "aedes": "^0.51.3",
     "express": "^4.21.2",
-    "cors": "^2.8.5"
+    "websocket-stream": "^5.5.2"
   }
 }
