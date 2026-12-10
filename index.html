@@ -2,8 +2,6 @@
 </head><body>
 <style>
 #telaCarga{position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#2a0845,#07000d 75%);display:flex;align-items:center;justify-content:center;transition:opacity .45s ease;touch-action:none}
-#telaCarga img{position:absolute;inset:0;width:100%!important;height:100%!important}
-@media (orientation:portrait){#telaCarga{inset:auto!important;left:50%;top:50%;width:100vh;height:100vw;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg)}}
 #telaCarga.some{opacity:0;pointer-events:none}
 #telaCarga img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block;user-select:none;-webkit-user-drag:none}
 #telaCarga .barra{position:absolute;left:8%;right:8%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);height:8px;border-radius:6px;background:#ffffff22;overflow:hidden;box-shadow:0 0 14px #b44dff88}
@@ -1003,11 +1001,10 @@ const ARMAS={pistola:{n:'Desert',dano:50,cabeca:500,cad:.32,pente:12,rec:1.1,esp
  sniper:{n:'AWM',dano:80,cad:1.3,pente:5,rec:2.4,esp:.002,alc:190,cor:'#b779ff',tam:1.6,zoom:4}};
 for(const k of['ak','m1014','sniper'])delete ARMAS[k];
 const MIRAS={rd:{n:'P. verm.',z:1.4},x2:{n:'2x',z:2},x4:{n:'4x',z:4},awm:{n:'AWM',z:6}};
-Object.defineProperty(ARMAS,'fuzil',{enumerable:false});/* XM8 retirada */
 const MIRA_DA={pistola:null,smg:null,ump:null,mp5:null,fuzil:null,carabina:null,ak:null,escopeta:null,m1014:null,sniper:'awm'};
 const miraDe=a=>MIRA_DA[a.t];
 const arma=t=>({t,mun:ARMAS[t].pente,res:ARMAS[t].pente*3});
-const sorteio=()=>{const r=R();return r<.12?'pistola':r<.24?'mp5':r<.35?'ump':r<.48?'smg':r<.60?'carabina':r<.80?'carabina':'escopeta'};
+const sorteio=()=>{const r=R();return r<.12?'pistola':r<.24?'mp5':r<.35?'ump':r<.48?'smg':r<.60?'fuzil':r<.80?'carabina':'escopeta'};
 
 /* ---------- som ---------- */
 let au,ruido;
@@ -1167,7 +1164,7 @@ function novaPartida(){{const sorteio=Math.random()<.5;mapaNatal=window.MAPA_FOR
    e.x=aviao.x;e.z=aviao.z;e.y=ALT}
   yaw=ang+.9;pitch=-.22}
 	 for(const[x,z]of pontosLoot){const r=R();loot.push({x:x+R(-1,1),z:z+R(-1,1),tipo:r<.62?'arma':r<.78?'mun':r<.9?'kit':'gel',arma:null});const l=loot[loot.length-1];if(l.tipo==='arma')l.arma=arma(sorteio())}
-	 const perto1=lugarPerto(eu.x,eu.z,5);loot.push({x:perto1.x,z:perto1.z,tipo:'arma',arma:arma('carabina')});
+	 const perto1=lugarPerto(eu.x,eu.z,5);loot.push({x:perto1.x,z:perto1.z,tipo:'arma',arma:arma('fuzil')});
  zona={x:0,z:0,r:575,de:null,para:null,fase:0,t:60,mov:false};
 }
 function recarregar(e){const a=e.armas[e.sel];if(!a||e.recar>0||a.mun>=ARMAS[a.t].pente||(e===eu&&a.res<=0))return;e.recar=ARMAS[a.t].rec;if(e===eu)somRecarga(a.t)}
@@ -2119,13 +2116,7 @@ function poseEmote(e){
   const dx=-2.5*.78,dy=(6.1+2.4*ps)*.78,cs=Math.cos(tilt),sn=Math.sin(tilt),H=[4.2+dx*cs-dy*sn,yo+dx*sn+dy*cs,-1],o=[1.8,6.65,0],v=sub(H,o),dd=vlen(v),Hc=dd>3.5?som(o,v,3.5/dd):H,E=mistura(o,Hc,.5);
   br=[{cot:mistura(parado[0].cot,[-2.9,6.3,-.2],out),mao:mistura(parado[0].mao,[-4.0,6.5,-.6],out)},
    {cot:mistura(parado[1].cot,[E[0]+.3,E[1]-.35,E[2]+.35],grab),mao:mistura(parado[1].mao,Hc,grab)}];
-  P.tilt=tilt;P.yo=yo;
-  const baque=trecho(t,1.15,1.3)*(1-trecho(t,1.4,1.9)),fest=trecho(t,1.9,2.4),pul=Math.sin((t-1.9)*6);
-  br[0]={cot:mistura(br[0].cot,[-2.9,7.1+pul*.3,.3],fest),mao:mistura(br[0].mao,[-2.7,8.7+pul*.8,.7],fest)};
-  br[1]={cot:mistura(br[1].cot,[2.7,5.2,.2],fest),mao:mistura(br[1].mao,[2.1,4.6+pul*.1,.9],fest)};
-  P.bob=-.8*baque-.2*fest*Math.abs(pul);P.incl=.2*baque-.07*fest;P.torce=.12*fest*Math.sin(t*3);
-  P.cab=[-.2*fest,-.3*grab+.2*fest*Math.sin(t*3),0];
-  pn=[-1,1].map(s=>{const L=perna(s,0,0,0,3.9+P.bob,0,0);return{q:L.q,j:L.j,pe:L.pe}})}
+  P.tilt=tilt;P.yo=yo;P.cab=[0,-.3*grab,0]}
  if(id==='oi'){const w=trecho(t,0,.4)*(1-trecho(t,1.65,2.05)),v=Math.sin(t*11)*.55;
   br=[{cot:mistura(parado[0].cot,[-3.05,6.7,.25],w),mao:mistura(parado[0].mao,[-3.05+v,8.1,.55],w)},parado[1]];
   P.rolar=-.04*w+.06*trecho(t,1.9,2.5)*k;P.cab=[0,0,.1*w]}
@@ -2309,7 +2300,7 @@ const IT=(()=>{
 
  /* ---- ganchos chamados por boneco() ---- */
  const ativo=e=>{if(!(e===eu||e===boneLobby))return false;if(!iniciou)init();const quer=roupa.completo==='presidente';pres=okP&&quer;troca(pres?1:0);return quer?okP:ok};
- const inicia=(Mw,mov,r,ar,fase,tm,em)=>{M=Mw;nb=na=0;pe=[null,null];arm=[{},{}];din={mov,r,ar,fase,tm,em}};
+ const inicia=(Mw,mov,r,ar,fase,tm)=>{M=Mw;nb=na=0;pe=[null,null];arm=[{},{}];din={mov,r,ar,fase,tm}};
  const perna=(s,Lg,MPw)=>{MP=MPw;pe[s<0?0:1]=Lg};
  const AB=(Aw,Bw)=>{A=Aw;B=Bw};
  /* devolve true quando a peça é do corpo (que o Itachi substitui) */
@@ -2335,8 +2326,7 @@ const IT=(()=>{
    let o,c,h;if(a.o&&a.c&&a.h){o=a.o;c=a.c;h=a.h}else{const s=i?1:-1;o=[s*1.8,6.65,0];c=[s*2.15,5.15,.2];h=[s*2.1,3.7,.2]}
    const po=ponto(Al,o),pc=ponto(Al,c),ph1=ponto(Al,h),ph=cur?som(ph1,nor(sub(ph1,pc)),-OFFP):ph1,sn=ponto(Al,sh),l1=vlen(sub(el,sh)),l2=vlen(sub(wr,el));
    const ug=nor(sub(ph,po));let pole=sub(pc,po);pole=sub(pole,ug.map(v=>v*esc(pole,ug)));if(vlen(pole)<.04)pole=[i?.4:-.4,-.1,-.9];
-    if(din.em){const h2=nor(pole);pole=[(i?.7:-.7)+h2[0]*.6,-.35+h2[1]*.6,-.6+h2[2]*.6]}
-   const d=vlen(sub(ph,sn)),kk=limite(d/(l1+l2),cur?.5:1,din.em?1.15:KARM),I2=ik2(sn,ph,l1*kk,l2*kk,pole);
+   const d=vlen(sub(ph,sn)),kk=limite(d/(l1+l2),cur?.5:1,KARM),I2=ik2(sn,ph,l1*kk,l2*kk,pole);
    const u=seg(sh,el,sn,I2.j),f=seg(el,wr,I2.j,I2.e);
    SK[ia]=u.m;SK[ifo]=f.m;SK[ih]=mm(T(...I2.e),mm(f.R,T(-wr[0],-wr[1],-wr[2])))});
   /* pernas: quadril do Itachi, pé no ponto do jogo; o joelho segue o sentido do joelho do jogo */
@@ -2420,7 +2410,7 @@ function boneco(e,tm,contorno){
  /* tronco: inclina para a frente na corrida, gira com a passada e acompanha o soco */
  const inclina=pc*.1+(e.agV||0)*.16+ck*.18+.07*mov+.42*r+forca*.1+ar*(.22*subida-.04)+pouso*.22+(jw>0?-.1*jw:.22*-jw),torce=S*(.07+.1*r)+(e.mao?-1:1)*forca*.42-jw*.45;
  let B=mm(M,mm(T(S*0,bob,forca*.55),girarEm([0,3.9,0],mm(RY(torce),mm(RX(inclina),RZ(Math.cos(fase)*mov*.035*(1-r)))))));
- const ITA=IT.ativo(e),d=ITA?((p,m)=>{if(!IT.corpo(p,m,V,contorno))parteDesenhar(p,m,contorno)}):((p,m)=>parteDesenhar(p,m,contorno));if(ITA)IT.inicia(M,mov,r,ar,fase,tm,!!em);
+ const ITA=IT.ativo(e),d=ITA?((p,m)=>{if(!IT.corpo(p,m,V,contorno))parteDesenhar(p,m,contorno)}):((p,m)=>parteDesenhar(p,m,contorno));if(ITA)IT.inicia(M,mov,r,ar,fase,tm);
  if(em)B=mm(M,mm(T(0,em.bob,em.z),girarEm([0,3.9,0],mm(RY(em.torce),mm(RX(em.incl),RZ(em.rolar))))));
  const MP=em?mm(M,T(0,0,em.z)):M;
  [-1,1].forEach(s=>{let L=perna(s,fase+(s>0?Math.PI:0),mov,r,3.9+bob,ar,subida);
@@ -3858,7 +3848,7 @@ body.rd #info{display:none!important}
 </style>
 <script>
 (()=>{
-const BROKERS=window.MP_BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const BROKERS=window.MP_BROKERS||['wss://craft-fire-5.onrender.com/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 const MAX=20,LETRAS_SALA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',euId=Math.random().toString(36).slice(2,10);
 const txtE=new TextEncoder(),txtD=new TextDecoder();
 let sala='',redes=[],pares=new Map(),seq=0,vistos=new Set(),hostPar=null,meuSlot=0,partida=0,estadoSala='',tentando=null,relogio=0,enviado=0,cheio=0,conhecidos=new Map(),nLoot=0,aplicando=false,vivoHost=0;
@@ -5767,8 +5757,6 @@ if(jogar)jogar.addEventListener('click',()=>{if(window.MAPA_SALA)return;const m=
  if(document.readyState==='complete')fim();else addEventListener('load',fim,{once:true});
  try{if(typeof comecar==='function'){const c0=comecar;comecar=function(){const r=c0.apply(this,arguments);mostrar(2500);return r}}}catch(_){}
  window.telaCarga={mostrar,esconder};
- const cheia=()=>{const d=document,e=d.documentElement,p=e.requestFullscreen||e.webkitRequestFullscreen;if(!p||d.fullscreenElement||d.webkitFullscreenElement)return;try{Promise.resolve(p.call(e,{navigationUI:'hide'})).then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}catch(_){}};
- addEventListener('pointerup',cheia,true);addEventListener('click',cheia,true);
 })();
 </script>
 </body></html>
