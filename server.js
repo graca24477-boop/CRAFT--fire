@@ -1,45 +1,47 @@
-'use strict';
-
+/* TUDO EM UM SÓ: este servidor entrega o jogo (/) e a rede multiplayer (/mqtt) no mesmo endereço, de graça no Render.
+   Começa vazio: sem bots nem jogadores falsos. */
 const http = require('http');
-const express = require('express');
-const aedes = require('aedes')();
-const websocketStream = require('websocket-stream');
+const fs = require('fs');
+const path = require('path');
+const zlib = require('zlib');
+const aedes = require('aedes')({ maxClientsIdLength: 40, connectTimeout: 15000 });
+const ws = require('websocket-stream');
 
-const app = express();
-app.disable('x-powered-by');
+const PREFIXO = 'fireblocks-mp1/';
+const MAX_MSG = 64 * 1024;
+const MAX_CLIENTES = 1500;
 
-// Serve o jogo no mesmo endereço do servidor.
-app.use(express.static(__dirname, { extensions: ['html'] }));
+aedes.authenticate = (client, user, pass, cb) => cb(null, aedes.connectedClients < MAX_CLIENTES);
+aedes.authorizePublish = (client, packet, cb) => {
+  if (!String(packet.topic).startsWith(PREFIXO)) return cb(new Error('tópico não permitido'));
+  if (packet.payload && packet.payload.length > MAX_MSG) return cb(new Error('mensagem grande demais'));
+  cb(null);
+};
+aedes.authorizeSubscribe = (client, sub, cb) => cb(null, String(sub.topic).startsWith(PREFIXO) ? sub : null);
 
-app.get('/status', (_req, res) => {
-  res.json({
-    jogo: 'Ruby Fire',
-    servidor: 'online',
-    multiplayer: 'MQTT sobre WebSocket',
-    status: 'funcionando'
-  });
+const arquivo = path.join(__dirname, 'public', 'index.html');
+let bruto = null, gz = null;
+const carregar = () => {
+  if (!bruto) { bruto = fs.readFileSync(arquivo); gz = zlib.gzipSync(bruto, { level: 9 }); }
+};
+
+const server = http.createServer((req, res) => {
+  const url = (req.url || '/').split('?')[0];
+  if (url === '/saude') {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    return res.end(JSON.stringify({ ok: true, conectados: aedes.connectedClients }));
+  }
+  if (url === '/' || url === '/index.html') {
+    try { carregar(); } catch (e) { res.writeHead(500); return res.end('index.html não encontrado em /public'); }
+    const aceitaGz = /\bgzip\b/.test(req.headers['accept-encoding'] || '');
+    const h = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' };
+    if (aceitaGz) h['content-encoding'] = 'gzip';
+    res.writeHead(200, h);
+    return res.end(aceitaGz ? gz : bruto);
+  }
+  res.writeHead(404); res.end('não encontrado');
 });
+ws.createServer({ server }, aedes.handle);
 
-app.get('/health', (_req, res) => res.json({ ok: true }));
-
-const server = http.createServer(app);
-websocketStream.createServer({ server, path: '/mqtt' }, aedes.handle);
-
-const port = Number(process.env.PORT) || 3000;
-server.listen(port, '0.0.0.0', () => {
-  console.log(`Ruby Fire HTTP + MQTT/WebSocket ativo na porta ${port}`);
-});
-
-aedes.on('clientError', (client, err) => {
-  console.warn('Erro de cliente MQTT:', client && client.id, err.message);
-});
-
-aedes.on('connectionError', (_client, err) => {
-  console.warn('Erro de conexão MQTT:', err.message);
-});
-
-function shutdown() {
-  aedes.close(() => server.close(() => process.exit(0)));
-}
-process.on('SIGTERM', shutdown);
-process.on('SIGINT', shutdown);
+const porta = process.env.PORT || 8080;
+server.listen(porta, () => console.log('No ar na porta ' + porta + ' — 0 jogadores conectados'));

@@ -1,18 +1,12 @@
 {
-  "name": "ruby-fire-online-server",
+  "name": "servidor-multiplayer-gratis",
   "version": "1.0.0",
-  "private": true,
-  "description": "Servidor MQTT via WebSocket para salas multiplayer do Ruby Fire",
+  "description": "Relay MQTT sobre WebSocket para o jogo (100 jogadores por sala), 100% gratuito no Render",
   "main": "server.js",
-  "scripts": {
-    "start": "node server.js"
-  },
-  "engines": {
-    "node": ">=20"
-  },
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
   "dependencies": {
-    "aedes": "^0.51.3",
-    "express": "^4.21.2",
-    "websocket-stream": "^5.5.2"
+    "aedes": "0.51.3",
+    "websocket-stream": "5.5.2"
   }
 }
