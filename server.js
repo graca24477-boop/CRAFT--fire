@@ -25,13 +25,16 @@ const candidatos = [
   ['public/index.html', false], ['index.html', false]
 ].map(([p, z]) => [path.join(__dirname, p), z]);
 let bruto = null, gz = null;
+const ehGzip = b => b.length > 2 && b[0] === 0x1f && b[1] === 0x8b;   // reconhece o arquivo compactado pelo conteúdo, não pelo nome
 const carregar = () => {
   if (gz) return;
-  for (const [p, comprimido] of candidatos) {
+  for (const [p] of candidatos) {
     if (!fs.existsSync(p)) continue;
-    if (comprimido) { gz = fs.readFileSync(p); bruto = zlib.gunzipSync(gz); }
-    else { bruto = fs.readFileSync(p); gz = zlib.gzipSync(bruto, { level: 9 }); }
-    console.log('Jogo carregado de ' + p);
+    let dados = fs.readFileSync(p);
+    while (ehGzip(dados)) dados = zlib.gunzipSync(dados);       // descompacta mesmo se estiver compactado mais de uma vez
+    bruto = dados;
+    gz = zlib.gzipSync(bruto, { level: 9 });
+    console.log('Jogo carregado de ' + p + ' (' + bruto.length + ' bytes)');
     return;
   }
   throw new Error('jogo não encontrado');
