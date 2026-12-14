@@ -19,10 +19,22 @@ aedes.authorizePublish = (client, packet, cb) => {
 };
 aedes.authorizeSubscribe = (client, sub, cb) => cb(null, String(sub.topic).startsWith(PREFIXO) ? sub : null);
 
-const arquivo = path.join(__dirname, 'public', 'index.html');
+/* procura o jogo em vários lugares: index.html.gz (compactado, mais leve pro GitHub) ou index.html, em /public ou na raiz */
+const candidatos = [
+  ['public/index.html.gz', true], ['index.html.gz', true],
+  ['public/index.html', false], ['index.html', false]
+].map(([p, z]) => [path.join(__dirname, p), z]);
 let bruto = null, gz = null;
 const carregar = () => {
-  if (!bruto) { bruto = fs.readFileSync(arquivo); gz = zlib.gzipSync(bruto, { level: 9 }); }
+  if (gz) return;
+  for (const [p, comprimido] of candidatos) {
+    if (!fs.existsSync(p)) continue;
+    if (comprimido) { gz = fs.readFileSync(p); bruto = zlib.gunzipSync(gz); }
+    else { bruto = fs.readFileSync(p); gz = zlib.gzipSync(bruto, { level: 9 }); }
+    console.log('Jogo carregado de ' + p);
+    return;
+  }
+  throw new Error('jogo não encontrado');
 };
 
 const server = http.createServer((req, res) => {
@@ -32,7 +44,7 @@ const server = http.createServer((req, res) => {
     return res.end(JSON.stringify({ ok: true, conectados: aedes.connectedClients }));
   }
   if (url === '/' || url === '/index.html') {
-    try { carregar(); } catch (e) { res.writeHead(500); return res.end('index.html não encontrado em /public'); }
+    try { carregar(); } catch (e) { res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' }); return res.end('Jogo não encontrado. Envie public/index.html.gz para o GitHub (veja o LEIA-ME).'); }
     const aceitaGz = /\bgzip\b/.test(req.headers['accept-encoding'] || '');
     const h = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' };
     if (aceitaGz) h['content-encoding'] = 'gzip';
