@@ -1,62 +1,57 @@
-/* TUDO EM UM SÓ: este servidor entrega o jogo (/) e a rede multiplayer (/mqtt) no mesmo endereço, de graça no Render.
-   Começa vazio: sem bots nem jogadores falsos. */
+// Servidor simples para o jogo (sem dependências).
+// Entrega o index.html sempre como página (text/html), mesmo se o arquivo estiver em gzip.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const aedes = require('aedes')({ maxClientsIdLength: 40, connectTimeout: 15000 });
-const ws = require('websocket-stream');
 
-const PREFIXO = 'fireblocks-mp1/';
-const MAX_MSG = 64 * 1024;
-const MAX_CLIENTES = 1500;
+const PORT = process.env.PORT || 3000;
+const DIR = __dirname;
+const FILE = path.join(DIR, 'index.html');
 
-aedes.authenticate = (client, user, pass, cb) => cb(null, aedes.connectedClients < MAX_CLIENTES);
-aedes.authorizePublish = (client, packet, cb) => {
-  if (!String(packet.topic).startsWith(PREFIXO)) return cb(new Error('tópico não permitido'));
-  if (packet.payload && packet.payload.length > MAX_MSG) return cb(new Error('mensagem grande demais'));
-  cb(null);
-};
-aedes.authorizeSubscribe = (client, sub, cb) => cb(null, String(sub.topic).startsWith(PREFIXO) ? sub : null);
+let raw = fs.readFileSync(FILE);
+if (raw[0] === 0x1f && raw[1] === 0x8b) raw = zlib.gunzipSync(raw); // arquivo veio compactado
+const html = raw;
+const htmlGz = zlib.gzipSync(html, { level: 9 }); // versão compactada para o navegador (carrega mais rápido)
+console.log('Jogo carregado de', FILE, '(' + (html.length / 1048576).toFixed(1) + ' MB, ' + (htmlGz.length / 1048576).toFixed(1) + ' MB compactado)');
 
-/* procura o jogo em vários lugares: index.html.gz (compactado, mais leve pro GitHub) ou index.html, em /public ou na raiz */
-const candidatos = [
-  ['public/index.html.gz', true], ['index.html.gz', true],
-  ['public/index.html', false], ['index.html', false]
-].map(([p, z]) => [path.join(__dirname, p), z]);
-let bruto = null, gz = null;
-const ehGzip = b => b.length > 2 && b[0] === 0x1f && b[1] === 0x8b;   // reconhece o arquivo compactado pelo conteúdo, não pelo nome
-const carregar = () => {
-  if (gz) return;
-  for (const [p] of candidatos) {
-    if (!fs.existsSync(p)) continue;
-    let dados = fs.readFileSync(p);
-    while (ehGzip(dados)) dados = zlib.gunzipSync(dados);       // descompacta mesmo se estiver compactado mais de uma vez
-    bruto = dados;
-    gz = zlib.gzipSync(bruto, { level: 9 });
-    console.log('Jogo carregado de ' + p + ' (' + bruto.length + ' bytes)');
-    return;
-  }
-  throw new Error('jogo não encontrado');
+const MIME = {
+  '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.webp': 'image/webp',
+  '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2', '.woff': 'font/woff', '.glb': 'model/gltf-binary'
 };
 
-const server = http.createServer((req, res) => {
-  const url = (req.url || '/').split('?')[0];
-  if (url === '/saude') {
-    res.writeHead(200, { 'content-type': 'application/json' });
-    return res.end(JSON.stringify({ ok: true, conectados: aedes.connectedClients }));
-  }
-  if (url === '/' || url === '/index.html') {
-    try { carregar(); } catch (e) { res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' }); return res.end('Jogo não encontrado. Envie public/index.html.gz para o GitHub (veja o LEIA-ME).'); }
-    const aceitaGz = /\bgzip\b/.test(req.headers['accept-encoding'] || '');
-    const h = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' };
-    if (aceitaGz) h['content-encoding'] = 'gzip';
-    res.writeHead(200, h);
-    return res.end(aceitaGz ? gz : bruto);
-  }
-  res.writeHead(404); res.end('não encontrado');
-});
-ws.createServer({ server }, aedes.handle);
+function sendHome(req, res) {
+  const gz = /\bgzip\b/.test(req.headers['accept-encoding'] || '');
+  const headers = {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Cache-Control': 'no-cache',
+    'X-Content-Type-Options': 'nosniff',
+    'Vary': 'Accept-Encoding'
+  };
+  if (gz) { headers['Content-Encoding'] = 'gzip'; }
+  const body = gz ? htmlGz : html;
+  headers['Content-Length'] = body.length;
+  res.writeHead(200, headers);
+  res.end(req.method === 'HEAD' ? undefined : body);
+}
 
-const porta = process.env.PORT || 8080;
-server.listen(porta, () => console.log('No ar na porta ' + porta + ' — 0 jogadores conectados'));
+http.createServer((req, res) => {
+  const url = decodeURIComponent((req.url || '/').split('?')[0]);
+  if (url === '/' || url === '/index.html') return sendHome(req, res);
+  if (url === '/health') { res.writeHead(200); return res.end('ok'); }
+
+  // outros arquivos da mesma pasta (imagens, sons...), se existirem
+  const p = path.normalize(path.join(DIR, url));
+  const base = path.basename(p);
+  if (!p.startsWith(DIR + path.sep) || base === 'server.js' || base === 'package.json') {
+    res.writeHead(404); return res.end('Not found');
+  }
+  fs.readFile(p, (err, data) => {
+    if (err) { res.writeHead(404); return res.end('Not found'); }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(p).toLowerCase()] || 'application/octet-stream' });
+    res.end(data);
+  });
+}).listen(PORT, () => console.log('Rodando na porta', PORT));

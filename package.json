@@ -1,12 +1,7 @@
 {
-  "name": "servidor-multiplayer-gratis",
+  "name": "craft-fire",
   "version": "1.0.0",
-  "description": "Relay MQTT sobre WebSocket para o jogo (100 jogadores por sala), 100% gratuito no Render",
-  "main": "server.js",
+  "private": true,
   "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=18" },
-  "dependencies": {
-    "aedes": "0.51.3",
-    "websocket-stream": "5.5.2"
-  }
+  "engines": { "node": ">=18" }
 }
