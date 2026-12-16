@@ -600,6 +600,9 @@ var novo={};(r.staff||[]).forEach(function(x){novo[String(x)]=1});
 var id=pid();if(eu.staff&&id)novo[id]=1;
 var mudou=JSON.stringify(Object.keys(novo).sort())!==JSON.stringify(Object.keys(STAFF).sort());
 STAFF=novo;
+var nv={};(r.verif||[]).forEach(function(x){nv[String(x)]=1});
+if(JSON.stringify(Object.keys(nv).sort())!==JSON.stringify(Object.keys(window.__fmVer||{}).sort()))mudou=true;
+window.__fmVer=nv;
 var v=eu.verificado?'1':'0',ult=rd('fm_v');
 if(ult!==v&&!(ult===null&&v==='0')){wr('fm_v',v);wr('mf_selfver',v);window.__mfSelfVer=+v;mudou=true;if(ult!==null)say(v==='1'?'VOCÊ AGORA É VERIFICADO!':'SELO VERIFICADO REMOVIDO')}
 else if(ult===null&&v==='1'){wr('fm_v','1');wr('mf_selfver','1');window.__mfSelfVer=1;mudou=true}
@@ -3695,7 +3698,7 @@ const VM_TAB={1:20000,2:5000,3:10000,4:25000},vmDia=()=>{try{return VM_TAB[windo
 const vmSt=()=>{let o={};try{o=JSON.parse(localStorage.getItem('mc_vmail')||'{}')||{}}catch(e){}const M=window.__vmMem||{};if(M.t&&!o.t)o.t=M.t;if(M.c)o.c=1;return o};
 const vmSave=o=>{window.__vmMem={t:o.t||0,c:o.c?1:0};try{localStorage.setItem('mc_vmail',JSON.stringify(o))}catch(e){}};
 function vmMsg(){try{const o=vmSt();if(!o.t&&window.afMeVer){o.t=Date.now();vmSave(o)}if(!o.t)return[];
-return[{id:'verif',t:0,ts:o.t,red:1,ti:'VOCÊ É O NOVO VERIFICADO!',x:'VOCÊ É O NOVO VERIFICADO DO OLD FF, PARABÉNS PELO SEU DESEMPENHO!<br><br>O OLD FF AGRADECE PELA SUA DEDICAÇÃO AO JOGO.<br><br>PRESENTE: BANNER <b>ASA CELESTIAL</b>.'+(o.c?'<br><br>PRESENTE JÁ RESGATADO ✔':''),b:o.c?[]:[['RESGATAR PRESENTE','in:vc','color:#3ddc84;border-bottom-color:#3ddc84']]}]}catch(e){return[]}}
+return[{id:'verif',t:0,ts:o.t,red:1,ti:'VOCÊ É O NOVO VERIFICADO!',x:'VOCÊ RECEBEU O <b>SELO DE VERIFICADO</b>, PARABÉNS PELO SEU DESEMPENHO!<br><br>AGORA TODOS OS JOGADORES VEEM O SEU SELO E O SEU BANNER <b>ANGÉLICA</b>.<br><br>PRESENTE: BANNER <b>ANGÉLICA</b> + FOTO <b>ASA CELESTIAL</b>.'+(o.c?'<br><br>PRESENTE JÁ RESGATADO ✔':''),b:o.c?[]:[['RESGATAR PRESENTE','in:vc','color:#3ddc84;border-bottom-color:#3ddc84']]}]}catch(e){return[]}}
 let vmBusy=false;
 function vmClaim(){const o=vmSt();if(o.c)return say('PRESENTE JÁ RESGATADO');if(!window.afMeVer)return say('VOCÊ NÃO É VERIFICADO');
 if(vmBusy)return say('AGUARDE…');
@@ -3705,8 +3708,8 @@ if(!S||!/^[0-9]{6,10}$/.test(me))return say('SEM CONEXÃO ONLINE, TENTE DE NOVO'
 const fin=()=>{const o=vmSt();if(o.c)return;
 o.c=1;vmSave(o);const dd=vmDia();const dOk=false;
 try{localStorage.setItem('mc_hud',JSON.stringify(HUD))}catch(e){}try{paintHud()}catch(e){}
-try{EQ.fo='asa';localStorage.setItem('mc_eq',JSON.stringify(EQ));ftoApply()}catch(e){}
-say(dOk?'+'+dd+' DIAMANTES E BANNER RECEBIDOS!':'BANNER RECEBIDO! DIAMANTES SÓ VÊM PELO PAINEL');try{inPaint()}catch(e){}};
+try{EQ.fo='asa';EQ.bn='angelica';localStorage.setItem('mc_eq',JSON.stringify(EQ));ftoApply()}catch(e){}
+say(dOk?'+'+dd+' DIAMANTES E BANNER RECEBIDOS!':'BANNER ANGÉLICA E FOTO RECEBIDOS!');try{inPaint()}catch(e){}};
 vmBusy=true;let slow=setTimeout(()=>say('SERVIDOR DEMORANDO, AGUARDE…'),9000);
 S.child('vclaim/'+me).transaction(cur=>cur?undefined:Date.now()).then(r=>{
 if(r&&r.committed)fin();else{const o2=vmSt();o2.c=1;vmSave(o2);say('PRESENTE JÁ RESGATADO');try{inPaint()}catch(e){}}
@@ -4552,7 +4555,7 @@ ${['AMIGOS DE JOGO','SOLICITAÇÕES','ADICIONAR'].map((t,i)=>`<button class="nlb
 var VB='<svg viewBox="0 0 100 100" width="22" height="22" style="position:absolute;top:-9px;right:-9px;z-index:2;overflow:hidden;filter:drop-shadow(0 2px 0 #000)"><polygon points="50,5 90,28 90,72 50,95 10,72 10,28" fill="#ffc61a" stroke="#ffc61a" stroke-width="8" stroke-linejoin="round"/><polygon points="50,18 79,34 79,66 50,82 21,66 21,34" fill="#8c2a07" stroke="#8c2a07" stroke-width="7" stroke-linejoin="round"/><polygon points="50,18 79,34 79,50 21,50 21,34" fill="#c4500e" opacity=".55" stroke="#c4500e" stroke-width="7" stroke-linejoin="round"/><path d="M27 29h15l8 26 8-26h15L58 73H42z" fill="#ffcf2e" stroke="#ffcf2e" stroke-width="3" stroke-linejoin="round"/><path d="M33 33h6l8 22-3 0z" fill="#fff3b0" opacity=".85"/><path d="M50 5L90 28L90 72L50 95L10 72L10 28Z" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="24 252" opacity=".9"><animate attributeName="stroke-dashoffset" values="0;-276" dur="2.6s" repeatCount="indefinite"/></path><g transform="translate(68 38)"><g><animateTransform attributeName="transform" type="scale" values="0;0;1.3;0" keyTimes="0;.6;.78;1" dur="3.2s" repeatCount="indefinite"/><path d="M0-10L2.5-2.5L10 0L2.5 2.5L0 10L-2.5 2.5L-10 0L-2.5-2.5Z" fill="#fff"/></g></g></svg>';
 function isVerF(f){return!!(f&&(f.bot||isVer(f.id)))}
 try{window.__mfSelfVer=localStorage.getItem('mf_selfver')==='1'?1:0}catch(e){window.__mfSelfVer=0}
-function isVer(id){try{return VER.includes(String(id))||!!(window.__isStaffId&&window.__isStaffId(id))||(window.__mfSelfVer===1&&String(id)===String(AFS.me))}catch(e){return false}}
+function isVer(id){try{return VER.includes(String(id))||(window.__fmVer&&window.__fmVer[String(id)]===1)||!!(window.__isStaffId&&window.__isStaffId(id))||(window.__mfSelfVer===1&&String(id)===String(AFS.me))}catch(e){return false}}
 const AFK='mc_af',VER=[],VERK='mc_ver';
 let AFS={me:'',fr:[],out:[],inn:[],tab:0};
 try{const q=JSON.parse(localStorage.getItem(AFK)||'null');if(q)AFS=Object.assign(AFS,q)}catch(e){}
@@ -10923,7 +10926,7 @@ function copy(t){try{if(navigator.clipboard&&navigator.clipboard.writeText){navi
 try{var x=D.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';D.body.appendChild(x);x.select();var ok=D.execCommand('copy');x.remove();return ok}catch(e){return false}}
 
 /* ---------- estado ---------- */
-var adm=sg(K_S)==='1';W.__mfIsAdm=function(){return adm};var panel=null,tab='rec',tm=0,itKind='all',itQ='',itSeen=0;
+var adm=false;W.__mfIsAdm=function(){return false};var panel=null,tab='rec',tm=0,itKind='all',itQ='',itSeen=0;
 var remote=null,remoteAt=0,remoteErr='';
 
 /* ---------- leitura do jogo ---------- */
@@ -11040,7 +11043,7 @@ setTimeout(function(){try{i.focus()}catch(e){}},60)}
 
 /* ---------- painel ---------- */
 var TABS=[['rec','Recursos'],['onl','Online'],['itn','Itens'],['per','Perfil'],['env','Enviar'],['nom','Nomes'],['cod','Códigos'],['man','Manutenção'],['cta','Conta']];
-function openPanel(){
+function openPanel(){return;
 if(!adm){showGate();return}
 if(panel){panel.remove();panel=null}
 panel=D.createElement('div');panel.id='mfadm';
