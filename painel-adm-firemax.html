@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Painel de ADM · FIREMAX</title>
+<style>
+:root{--r:#7c3aed;--r2:#a855f7;--r3:#5b21b6;--fundo:#07040f;--card:#0d0818;--linha:#3b1d78;--txt:#f4f0ff;--mudo:#9a8fb8;--ok:#3ddc84;--mal:#ff4d4d;--az:#22a7ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--fundo);color:var(--txt);font:15px/1.4 system-ui,sans-serif;min-height:100vh}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:var(--txt)}
+input,select,textarea{width:100%;background:#0a0614;border:1px solid var(--linha);border-radius:10px;padding:10px;margin:4px 0 10px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--r2)}
+textarea{min-height:90px}
+button{background:#1a1030;border:1px solid var(--linha);border-radius:12px;padding:10px 12px;cursor:pointer}
+button:active{transform:scale(.98)}
+button.p{background:linear-gradient(#9333ea,#6d28d9);border:0;font-weight:800}
+button.r{background:#3a1015;border-color:#7a2430;color:#ffa0a8}
+button.v{background:#0f2e1c;border-color:#1f6b3a;color:#8df0b3}
+label{font-size:13px;color:var(--mudo)}
+.sw{display:flex;align-items:center;gap:10px;margin:6px 0 10px}.sw input{width:auto;margin:0}
+.mudo{color:var(--mudo);font-size:13px}
+
+/* ---- topo (hero) ---- */
+.hero{position:relative;overflow:hidden;min-height:128px;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px 10px;border-bottom:2px solid var(--r);
+ background:radial-gradient(ellipse at 15% 20%,#6d28d9aa,transparent 55%),radial-gradient(ellipse at 90% 70%,#a855f755,transparent 50%),linear-gradient(135deg,#12062b,#05020c 60%,#1a0845);background-size:cover;background-position:center}
+.hero svg.bolt{position:absolute;opacity:.55;filter:drop-shadow(0 0 6px #a855f7)}
+.hero .tt{position:relative}
+.coroa{width:46px;height:34px;margin:0 auto -4px;display:block;filter:drop-shadow(0 0 8px #a855f7)}
+.titulo{font-style:italic;font-weight:900;font-size:clamp(28px,8vw,56px);letter-spacing:1px;line-height:1;text-shadow:0 0 18px #7c3aed;transform:skew(-6deg)}
+.titulo b{color:var(--r2);font-weight:900}
+.sub{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px;color:#e9ddff;font-weight:800;letter-spacing:8px;font-size:12px}
+.sub:before,.sub:after{content:"";height:2px;width:clamp(24px,10vw,110px);background:linear-gradient(90deg,transparent,var(--r2))}
+.sub:after{transform:scaleX(-1)}
+.logo{position:absolute;right:10px;top:8px;font-style:italic;font-weight:900;font-size:clamp(14px,3.4vw,30px);color:#ede4ff;text-shadow:0 0 10px var(--r2);border-bottom:3px solid var(--r2);transform:skew(-8deg)}
+.menu{position:absolute;left:10px;top:10px;background:#1a1030cc;font-size:20px;padding:4px 10px;z-index:3}
+
+/* ---- layout ---- */
+.cx{display:flex;max-width:1280px;margin:0 auto}
+.side{width:250px;flex:none;padding:12px;border:1px solid var(--linha);border-radius:16px;margin:12px;background:linear-gradient(#0d0818,#07040f);align-self:flex-start}
+.side .it{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;padding:11px 12px;border-radius:12px;font-weight:600;color:#d9ccf5}
+.side .it.on{background:linear-gradient(90deg,#8b2ff0,#6d28d9);color:#fff;font-weight:800}
+.side .ic{width:26px;text-align:center;font-size:18px}
+.stat{margin-top:10px;border:1px solid var(--linha);border-radius:14px;padding:10px 12px}
+.stat b{display:flex;align-items:center;gap:8px;color:var(--ok)}
+.stat b.of{color:var(--mal)}
+.pt{width:12px;height:12px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);flex:none}
+.of .pt{background:var(--mal);box-shadow:0 0 10px var(--mal)}
+.main{flex:1;min-width:0;padding:12px 14px 40px}
+@media(max-width:899px){
+ .side{position:fixed;left:0;top:0;bottom:0;margin:0;z-index:30;border-radius:0 16px 16px 0;width:78%;max-width:290px;transform:translateX(-105%);transition:.2s;overflow:auto;background:#0a0514}
+ .side.aberto{transform:none}
+ .veu{position:fixed;inset:0;background:#000a;z-index:25}
+}
+@media(min-width:900px){.menu{display:none}.veu{display:none!important}}
+
+/* ---- blocos do início ---- */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{display:flex;align-items:center;gap:10px;text-align:left;padding:14px 12px;min-height:84px;border:2px solid var(--r3);border-radius:16px;background:linear-gradient(160deg,#120a24,#07040f)}
+.tile .ic{font-size:30px;flex:none;width:44px;text-align:center}
+.tile b{display:block;font-size:15px;line-height:1.15}
+.tile span.d{display:block;font-size:12px;color:var(--mudo);margin-top:2px}
+.tile.az{border-color:var(--az);box-shadow:0 0 14px #22a7ff88,inset 0 0 14px #22a7ff22}
+.tile.az b em{color:var(--az);font-size:18px}
+.tile.rx{border-color:var(--r2);box-shadow:0 0 14px #a855f799,inset 0 0 14px #a855f722}
+.tile.rx b em{color:var(--r2);font-size:18px}
+.tile.az b,.tile.rx b{font-style:italic;font-weight:900;text-transform:uppercase}
+.nao{position:relative;display:inline-block}
+.nao:after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:4px;background:var(--mal);transform:rotate(-40deg);border-radius:2px;box-shadow:0 0 6px #000}
+@media(max-width:380px){.tiles{grid-template-columns:1fr}}
+
+/* ---- comuns ---- */
+h2.st{margin:4px 0 12px;font-size:20px}
+.card{background:var(--card);border:1px solid var(--linha);border-radius:14px;padding:12px;margin-bottom:10px}
+.lin{display:flex;align-items:center;gap:10px}
+.lin .g{flex:1;min-width:0}
+.nome{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb{width:10px;height:10px;border-radius:50%;background:#554a70;flex:none}.pb.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.tag{display:inline-block;font-size:11px;border-radius:6px;padding:1px 6px;margin-left:4px;font-weight:700}
+.tag.v{background:#0b3a66;color:#7cc4ff}.tag.b{background:#4a1111;color:#ff9a9a}.tag.c{background:#07324a;color:#7fe0ff}.tag.s{background:#3b1273;color:#d2aaff}.tag.m{background:#4a3a08;color:#ffd76a}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.n3{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:600px){.n3{grid-template-columns:repeat(4,1fr)}}
+.num{font-size:24px;font-weight:900;color:var(--r2)}
+.mo{position:fixed;inset:0;background:#000c;display:flex;align-items:flex-end;justify-content:center;z-index:60}
+.fo{background:#0d0818;border-top:2px solid var(--r2);border-radius:18px 18px 0 0;width:100%;max-width:560px;max-height:88vh;overflow:auto;padding:16px}
+.fo h3{margin:0 0 10px;color:var(--r2)}
+.msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1a1030;border:1px solid var(--r2);padding:10px 16px;border-radius:12px;z-index:90;max-width:90%}
+.lg{font-family:ui-monospace,monospace;font-size:12px;border-bottom:1px solid var(--linha);padding:6px 0}
+pre{white-space:pre-wrap;word-break:break-all;font-size:11px;background:#0a0614;border:1px solid var(--linha);border-radius:10px;padding:10px;max-height:240px;overflow:auto}
+#login{max-width:440px;margin:0 auto;padding:18px}
+</style>
+</head>
+<body>
+
+<div class="hero" id="hero">
+  <button class="menu" id="menu" hidden>☰</button>
+  <svg class="bolt" style="left:2%;top:0;height:100%;width:70px" viewBox="0 0 70 120" fill="none" stroke="#c084fc" stroke-width="2"><polyline points="40,0 22,40 44,48 12,120"/><polyline points="60,10 50,34 64,40"/></svg>
+  <svg class="bolt" style="right:30%;top:0;height:100%;width:70px" viewBox="0 0 70 120" fill="none" stroke="#a855f7" stroke-width="2"><polyline points="20,0 40,38 22,46 54,120"/></svg>
+  <div class="tt">
+    <svg class="coroa" viewBox="0 0 46 34"><path d="M3 30 L1 8 L13 18 L23 2 L33 18 L45 8 L43 30 Z" fill="#8b2ff0" stroke="#d8b4fe" stroke-width="2"/><circle cx="1" cy="7" r="2.5" fill="#d8b4fe"/><circle cx="23" cy="2.5" r="2.5" fill="#d8b4fe"/><circle cx="45" cy="7" r="2.5" fill="#d8b4fe"/></svg>
+    <div class="titulo">PAINEL DE <b>ADM</b></div>
+    <div class="sub">FIREMAX</div>
+  </div>
+  <div class="logo">FIREMAX</div>
+</div>
+
+<!-- LOGIN -->
+<div id="login">
+  <h2 style="color:var(--r2)">Entrar no painel</h2>
+  <label>URL do Supabase</label><input id="lUrl" placeholder="https://xxxx.supabase.co" autocapitalize="off">
+  <label>Chave pública (anon / publishable)</label><input id="lKey" placeholder="sb_publishable_... ou eyJ..." autocapitalize="off">
+  <label>E-mail do admin</label><input id="lMail" type="email" autocapitalize="off">
+  <label>Senha</label><input id="lPass" type="password">
+  <button class="p" id="lGo" style="width:100%">Entrar</button>
+  <p class="mudo">Ainda não montou o banco? Copie o SQL, cole no SQL Editor do Supabase e rode.</p>
+  <button id="lSql" style="width:100%">Copiar SQL do banco</button>
+</div>
+
+<!-- APP -->
+<div class="cx" id="app" hidden>
+  <div class="veu" id="veu" hidden></div>
+  <aside class="side" id="side">
+    <button class="it on" data-ir="ini"><span class="ic">🏠</span>Início</button>
+    <button class="it" data-ir="jog"><span class="ic">👥</span>Gerenciar Jogadores</button>
+    <button class="it" data-ir="pun"><span class="ic">🚫</span>Punir Jogadores</button>
+    <button class="it" data-ir="rec"><span class="ic">💎</span>Gerenciar Recursos</button>
+    <button class="it" data-ir="eve"><span class="ic">🎁</span>Eventos Especiais</button>
+    <button class="it" data-ir="est"><span class="ic">📊</span>Estatísticas</button>
+    <button class="it" data-ir="cfg"><span class="ic">⚙️</span>Configurações</button>
+    <button class="it" data-ir="sob"><span class="ic">ℹ️</span>Sobre o Painel</button>
+    <div class="stat"><b id="srv"><span class="pt"></span><span id="srvT">Servidor Online</span></b><div style="margin-top:6px">👥 Jogadores: <b style="display:inline;color:var(--txt)" id="srvN">0</b></div></div>
+  </aside>
+
+  <main class="main">
+    <!-- INÍCIO -->
+    <section id="s-ini">
+      <div class="tiles">
+        <button class="tile" data-ir="jog"><span class="ic">👥</span><span><b>Gerenciar Jogadores</b><span class="d">Veja, mute, ban e mais!</span></span></button>
+        <button class="tile" data-ir="pun"><span class="ic">🚫</span><span><b>Punir Jogadores</b><span class="d">Ban, Kick, Mute...</span></span></button>
+        <button class="tile" data-ir="rec"><span class="ic">💎</span><span><b>Gerenciar Recursos</b><span class="d">Adicionar itens, moedas...</span></span></button>
+        <button class="tile" data-ir="eve"><span class="ic">📅</span><span><b>Eventos Especiais</b><span class="d">Crie eventos no servidor!</span></span></button>
+        <button class="tile az" id="rmVerif"><span class="ic nao">🔵</span><span><b>Remover<br><em>Verificado</em></b><span class="d">Retire o selo de F todo!</span></span></button>
+        <button class="tile rx" id="rmStaff"><span class="ic nao">🛡️</span><span><b>Remover<br><em>Selo Staff</em></b><span class="d">Retire o selo de Staff!</span></span></button>
+        <button class="tile" data-ir="cfg"><span class="ic">⚙️</span><span><b>Configurações</b><span class="d">Ajuste as configurações do servidor!</span></span></button>
+        <button class="tile" id="sair"><span class="ic">🚪</span><span><b>Sair do Painel</b><span class="d">Volte para o jogo.</span></span></button>
+      </div>
+    </section>
+
+    <!-- GERENCIAR JOGADORES -->
+    <section id="s-jog" hidden>
+      <h2 class="st">👥 Gerenciar Jogadores</h2>
+      <input id="busca" placeholder="Buscar por nome ou ID">
+      <label class="sw"><input type="checkbox" id="soOn"> só online</label>
+      <div id="lista"></div>
+    </section>
+
+    <!-- PUNIR -->
+    <section id="s-pun" hidden>
+      <h2 class="st">🚫 Punir Jogadores</h2>
+      <input id="busca2" placeholder="Buscar por nome ou ID">
+      <div id="listaPun"></div>
+      <h3 style="color:var(--r2)">Banidos</h3>
+      <div id="listaBan"></div>
+    </section>
+
+    <!-- RECURSOS -->
+    <section id="s-rec" hidden>
+      <h2 class="st">💎 Gerenciar Recursos</h2>
+      <div class="card"><b style="color:var(--r2)">Enviar para TODOS os jogadores</b>
+        <label>O que enviar</label>
+        <select id="rTipo"><option value="diamantes">💎 Diamantes</option><option value="moedas">🪙 Moedas</option><option value="item">🎁 Item</option><option value="skins">👕 Liberar todas as skins</option></select>
+        <label>Quantidade</label><input id="rQtd" type="number" inputmode="numeric" value="100">
+        <label>ID do item (só se for Item)</label><input id="rItem" placeholder="ex.: skin_45">
+        <button class="p" id="rTodos" style="width:100%">Enviar para todos</button></div>
+      <b>Ou toque em um jogador para enviar só para ele:</b>
+      <input id="busca3" placeholder="Buscar por nome ou ID" style="margin-top:8px">
+      <div id="listaRec"></div>
+    </section>
+
+    <!-- EVENTOS -->
+    <section id="s-eve" hidden>
+      <h2 class="st">📅 Eventos Especiais</h2>
+      <div class="card"><label>Nome do evento</label><input id="eNome" placeholder="Ex.: Fim de Ano">
+        <label>Descrição</label><input id="eDesc" placeholder="Ex.: XP em dobro">
+        <label>Bônus (multiplicador)</label><input id="eBonus" type="number" step="0.5" value="2">
+        <label>Início</label><input id="eIni" type="datetime-local">
+        <label>Fim</label><input id="eFim" type="datetime-local">
+        <button class="p" id="eAdd" style="width:100%">Criar evento</button></div>
+      <div id="listaEv"></div>
+    </section>
+
+    <!-- ESTATÍSTICAS -->
+    <section id="s-est" hidden>
+      <h2 class="st">📊 Estatísticas</h2>
+      <div class="n3" id="statsBox"></div>
+      <h3 style="color:var(--r2)">Top 5 diamantes</h3><div id="top5"></div>
+      <h3 style="color:var(--r2)">Logs</h3><div id="listaLog"></div>
+    </section>
+
+    <!-- CONFIG -->
+    <section id="s-cfg" hidden>
+      <h2 class="st">⚙️ Configurações</h2>
+      <div class="card"><b style="color:var(--r2)">Modo manutenção</b>
+        <label class="sw"><input type="checkbox" id="mAtivo"> servidor em manutenção</label>
+        <label>Horário em que o jogo volta</label><input id="mVolta" type="datetime-local">
+        <label>Mensagem</label><input id="mMsg" placeholder="Voltamos já já!">
+        <button class="p" id="mSalvar" style="width:100%">Salvar manutenção</button></div>
+      <div class="card"><b style="color:var(--r2)">Aviso global</b>
+        <textarea id="aTxt" placeholder="Texto do aviso para todos"></textarea>
+        <label class="sw"><input type="checkbox" id="aChat" checked> mostrar também no chat global</label>
+        <div class="grade"><button class="p" id="aEnviar">Enviar aviso</button><button id="aLimpar">Limpar</button></div></div>
+      <div class="card"><b style="color:var(--r2)">Imagem do topo (opcional)</b>
+        <label>Link de uma imagem sua</label><input id="bUrl" placeholder="https://...">
+        <div class="grade"><button class="p" id="bSalvar">Usar imagem</button><button id="bLimpar">Tirar</button></div></div>
+    </section>
+
+    <!-- SOBRE -->
+    <section id="s-sob" hidden>
+      <h2 class="st">ℹ️ Sobre o Painel</h2>
+      <div class="card"><b style="color:var(--r2)">Painel de ADM FIREMAX v2.0</b>
+        <p class="mudo">Os comandos ficam salvos no Supabase e o jogo os pega a cada poucos segundos. Se o jogador estiver offline, recebe quando entrar. "Online" quer dizer que jogou nos últimos 40 segundos.</p></div>
+      <div class="card"><b>SQL do banco</b><pre id="sqlTxt"></pre><button id="sqlCop" class="p" style="width:100%;margin-top:8px">Copiar SQL</button></div>
+    </section>
+  </main>
+</div>
+
+<div id="modal" class="mo" hidden><div class="fo" id="fo"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SQL = `create table if not exists fm_admins(user_id uuid primary key references auth.users on delete cascade);
+create table if not exists fm_jogadores(pid text primary key,nome text,diamantes bigint default 0,moedas bigint default 0,visto timestamptz default now(),verificado boolean default false,congelado boolean default false,mutado boolean default false,staff boolean default false);
+create table if not exists fm_banimentos(id bigserial primary key,pid text,motivo text,ativo boolean default true,criado timestamptz default now());
+create table if not exists fm_comandos(id bigserial primary key,tipo text,pid text,dados jsonb default '{}',feito boolean default false,criado timestamptz default now());
+create table if not exists fm_config(chave text primary key,valor jsonb default '{}');
+create table if not exists fm_logs(id bigserial primary key,txt text,criado timestamptz default now());
+create or replace function fm_is_admin() returns boolean language sql stable security definer set search_path=public as $$select exists(select 1 from fm_admins where user_id=auth.uid())$$;
+do $$ declare t text; begin
+foreach t in array array['fm_admins','fm_jogadores','fm_banimentos','fm_comandos','fm_config','fm_logs'] loop
+execute format('alter table %I enable row level security',t);
+execute format('drop policy if exists a on %I',t);
+if t<>'fm_admins' then execute format('create policy a on %I for all to authenticated using(fm_is_admin()) with check(fm_is_admin())',t); end if;
+end loop; end $$;
+create or replace function fm_jogo(p text,n text,d bigint,m bigint) returns jsonb language plpgsql security definer set search_path=public as $$
+declare c jsonb;
+begin
+if length(coalesce(p,''))<3 then return '{}'; end if;
+insert into fm_jogadores(pid,nome,diamantes,moedas) values(p,left(n,24),d,m) on conflict(pid) do update set nome=excluded.nome,diamantes=excluded.diamantes,moedas=excluded.moedas,visto=now();
+with u as(update fm_comandos set feito=true where not feito and pid=p returning *) select coalesce(jsonb_agg(jsonb_build_object('t',tipo,'d',dados)),'[]') into c from u;
+return jsonb_build_object('ban',exists(select 1 from fm_banimentos where pid=p and ativo),'cmd',c,'eu',(select to_jsonb(j) from fm_jogadores j where pid=p),'cfg',(select coalesce(jsonb_object_agg(chave,valor),'{}') from fm_config),'staff',(select coalesce(jsonb_agg(pid),'[]') from (select pid from fm_jogadores where staff limit 300) s),'verif',(select coalesce(jsonb_agg(pid),'[]') from (select pid from fm_jogadores where verificado limit 300) v));
+end $$;
+grant execute on function fm_jogo(text,text,bigint,bigint) to anon,authenticated;
+insert into fm_admins select id from auth.users where email='cauansilvasantos28@gmail.com' on conflict do nothing;`;
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let sb, me = null, P = [], B = [], C = {}, L = [], timer = null, sec = 'ini', conectado = true;
+
+function msg(t){ const d = document.createElement('div'); d.className = 'msg'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2800); }
+async function copiar(t){
+  try { await navigator.clipboard.writeText(t); msg('Copiado!'); }
+  catch(e){ const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); msg('Copiado!'); }catch(_){ msg('Não consegui copiar'); } a.remove(); }
+}
+$('#sqlTxt').textContent = SQL;
+$('#sqlCop').onclick = () => copiar(SQL);
+$('#lSql').onclick = () => copiar(SQL);
+
+function banner(){ const u = localStorage.getItem('adm_banner'); $('#hero').style.backgroundImage = u ? `linear-gradient(#0008,#0008),url("${u.replace(/"/g, '')}")` : ''; }
+banner();
+
+// ---------- login ----------
+$('#lUrl').value = localStorage.getItem('adm_url') || '';
+$('#lKey').value = localStorage.getItem('adm_key') || '';
+$('#lMail').value = localStorage.getItem('adm_mail') || '';
+function conectar(){
+  const url = $('#lUrl').value.trim().replace(/\/+$/, ''), key = $('#lKey').value.trim();
+  if (!/^https:\/\/.+/.test(url) || key.length < 20) { msg('Preencha a URL e a chave'); return false; }
+  localStorage.setItem('adm_url', url); localStorage.setItem('adm_key', key);
+  sb = supabase.createClient(url, key);
+  return true;
+}
+async function entrarApp(user){
+  const { data, error } = await sb.rpc('fm_is_admin');
+  if (error) { msg('Erro: ' + error.message); return false; }
+  if (!data) { msg('Este usuário não é admin.'); await sb.auth.signOut(); return false; }
+  me = user;
+  $('#login').hidden = true; $('#app').hidden = false; $('#menu').hidden = false;
+  await carregar(); preencherCfg(); ir('ini');
+  clearInterval(timer); timer = setInterval(() => { if (!document.hidden && $('#modal').hidden) carregar(); }, 5000);
+  return true;
+}
+$('#lGo').onclick = async () => {
+  if (!conectar()) return;
+  const mail = $('#lMail').value.trim(), pass = $('#lPass').value;
+  localStorage.setItem('adm_mail', mail);
+  const { data, error } = await sb.auth.signInWithPassword({ email: mail, password: pass });
+  if (error) return msg('Login falhou: ' + error.message);
+  entrarApp(data.user);
+};
+async function sair(){ clearInterval(timer); await sb.auth.signOut(); location.reload(); }
+$('#sair').onclick = sair;
+(async () => {
+  if ($('#lUrl').value && $('#lKey').value && conectar()) {
+    const { data } = await sb.auth.getSession();
+    if (data.session) entrarApp(data.session.user);
+  }
+})();
+
+// ---------- navegação ----------
+const SECS = ['ini','jog','pun','rec','eve','est','cfg','sob'];
+function ir(s){
+  sec = s;
+  SECS.forEach(x => { $('#s-' + x).hidden = x !== s; });
+  document.querySelectorAll('.side .it').forEach(b => b.classList.toggle('on', b.dataset.ir === s));
+  $('#side').classList.remove('aberto'); $('#veu').hidden = true;
+  if (s === 'cfg') preencherCfg();
+  desenhar(); window.scrollTo(0, 0);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-ir]');
+  if (b && !$('#app').hidden) ir(b.dataset.ir);
+});
+$('#menu').onclick = () => { $('#side').classList.add('aberto'); $('#veu').hidden = false; };
+$('#veu').onclick = () => { $('#side').classList.remove('aberto'); $('#veu').hidden = true; };
+
+// ---------- dados ----------
+async function carregar(){
+  try {
+    const [a, b, c, d] = await Promise.all([
+      sb.from('fm_jogadores').select('*').order('visto', { ascending: false }).limit(500),
+      sb.from('fm_banimentos').select('*').order('id', { ascending: false }).limit(300),
+      sb.from('fm_config').select('*'),
+      sb.from('fm_logs').select('*').order('id', { ascending: false }).limit(150)
+    ]);
+    if (a.error) throw a.error;
+    P = a.data || []; B = b.data || []; L = d.data || [];
+    C = {}; (c.data || []).forEach(r => C[r.chave] = r.valor);
+    conectado = true;
+  } catch(e){ conectado = false; msg('Erro: ' + (e.message || e)); }
+  desenhar();
+}
+const online = p => Date.now() - new Date(p.visto).getTime() < 40000;
+const banido = pid => B.some(b => b.pid === pid && b.ativo);
+function paraLocal(iso){ const d = new Date(iso); if (isNaN(d)) return ''; const z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + 'T' + z(d.getHours()) + ':' + z(d.getMinutes()); }
+
+function linha(p, tipo){
+  return `<div class="card lin" data-pid="${esc(p.pid)}" data-m="${tipo}"><span class="pb ${online(p) ? 'on' : ''}"></span>
+    <div class="g"><div class="nome">${esc(p.nome || 'Jogador')}
+      ${p.verificado ? '<span class="tag v">✔ VERIF</span>' : ''}${p.staff ? '<span class="tag s">STAFF</span>' : ''}${banido(p.pid) ? '<span class="tag b">BANIDO</span>' : ''}${p.congelado ? '<span class="tag c">CONGELADO</span>' : ''}${p.mutado ? '<span class="tag m">MUTADO</span>' : ''}</div>
+      <div class="mudo">ID ${esc(p.pid)} · 💎 ${p.diamantes} · 🪙 ${p.moedas}</div></div>
+    <button>Abrir</button></div>`;
+}
+function filtrar(q, so){ q = (q || '').trim().toLowerCase(); return P.filter(p => (!so || online(p)) && (!q || (p.nome || '').toLowerCase().includes(q) || p.pid.includes(q))); }
+
+function desenhar(){
+  const on = P.filter(online).length;
+  $('#srvN').textContent = on;
+  $('#srv').className = conectado ? '' : 'of'; $('#srvT').textContent = conectado ? 'Servidor Online' : 'Sem conexão';
+  if (sec === 'jog') $('#lista').innerHTML = filtrar($('#busca').value, $('#soOn').checked).map(p => linha(p, 'jog')).join('') || '<p class="mudo">Nenhum jogador.</p>';
+  if (sec === 'pun') {
+    $('#listaPun').innerHTML = filtrar($('#busca2').value).map(p => linha(p, 'pun')).join('') || '<p class="mudo">Nenhum jogador.</p>';
+    $('#listaBan').innerHTML = B.filter(b => b.ativo).map(b => `<div class="card lin"><div class="g"><div class="nome">${esc(b.pid)}</div><div class="mudo">${esc(b.motivo || '')}</div></div><button class="v" data-des="${esc(b.pid)}">Desbanir</button></div>`).join('') || '<p class="mudo">Ninguém banido.</p>';
+  }
+  if (sec === 'rec') $('#listaRec').innerHTML = filtrar($('#busca3').value).map(p => linha(p, 'rec')).join('') || '<p class="mudo">Nenhum jogador.</p>';
+  if (sec === 'eve') {
+    const ev = (C.eventos && C.eventos.lista) || [], agora = Date.now();
+    $('#listaEv').innerHTML = ev.map(e => {
+      const ativo = new Date(e.ini) <= agora && agora <= new Date(e.fim);
+      return `<div class="card lin"><div class="g"><div class="nome">${esc(e.nome)} <span class="tag ${ativo ? 'v' : 'm'}">${ativo ? 'ATIVO' : (new Date(e.ini) > agora ? 'AGENDADO' : 'ENCERRADO')}</span></div>
+        <div class="mudo">${esc(e.desc || '')} · x${esc(e.bonus)}<br>${new Date(e.ini).toLocaleString('pt-BR')} → ${new Date(e.fim).toLocaleString('pt-BR')}</div></div>
+        <button class="r" data-ev="${esc(e.id)}">Apagar</button></div>`; }).join('') || '<p class="mudo">Nenhum evento criado.</p>';
+  }
+  if (sec === 'est') {
+    const soma = k => P.reduce((s, p) => s + (Number(p[k]) || 0), 0);
+    const cartas = [['Jogadores', P.length], ['Online agora', on], ['Banidos', B.filter(b => b.ativo).length], ['Verificados', P.filter(p => p.verificado).length],
+      ['Staff', P.filter(p => p.staff).length], ['Mutados', P.filter(p => p.mutado).length], ['Congelados', P.filter(p => p.congelado).length], ['💎 Total', soma('diamantes')], ['🪙 Total', soma('moedas')]];
+    $('#statsBox').innerHTML = cartas.map(c => `<div class="card"><div class="mudo">${c[0]}</div><div class="num">${c[1]}</div></div>`).join('');
+    $('#top5').innerHTML = [...P].sort((a, b) => b.diamantes - a.diamantes).slice(0, 5).map((p, i) => `<div class="card lin"><b>${i + 1}º</b><div class="g nome">${esc(p.nome || p.pid)}</div><b>💎 ${p.diamantes}</b></div>`).join('') || '<p class="mudo">Sem dados.</p>';
+    $('#listaLog').innerHTML = L.map(l => `<div class="lg">${new Date(l.criado).toLocaleString('pt-BR')} — ${esc(l.txt)}</div>`).join('') || '<p class="mudo">Sem logs.</p>';
+  }
+}
+function preencherCfg(){
+  const m = C.manutencao || {};
+  $('#mAtivo').checked = !!m.ativo; $('#mMsg').value = m.msg || ''; $('#mVolta').value = m.volta ? paraLocal(m.volta) : '';
+  $('#bUrl').value = localStorage.getItem('adm_banner') || '';
+}
+$('#busca').oninput = desenhar; $('#soOn').onchange = desenhar; $('#busca2').oninput = desenhar; $('#busca3').oninput = desenhar;
+function abrirJog(e){ const c = e.target.closest('[data-pid]'); if (c) acoes(c.dataset.pid, c.dataset.m); }
+$('#lista').onclick = abrirJog; $('#listaPun').onclick = abrirJog; $('#listaRec').onclick = abrirJog;
+$('#listaBan').onclick = e => { const b = e.target.closest('[data-des]'); if (b) desbanir(b.dataset.des); };
+$('#listaEv').onclick = async e => {
+  const b = e.target.closest('[data-ev]'); if (!b) return;
+  const lista = ((C.eventos && C.eventos.lista) || []).filter(x => String(x.id) !== b.dataset.ev);
+  if (await salvarCfg('eventos', { lista })) await feito('Evento apagado', 'apagou um evento');
+};
+
+// ---------- base das ações ----------
+async function log(t){ await sb.from('fm_logs').insert({ txt: (me ? me.email : '?') + ': ' + t }); }
+async function cmd(pid, tipo, dados){
+  const { error } = await sb.from('fm_comandos').insert({ tipo, pid, dados: dados || {} });
+  if (error) { msg('Erro: ' + error.message); return false; }
+  return true;
+}
+async function feito(t, texto){ await log(texto); msg(t); await carregar(); }
+function modal(html){ $('#fo').innerHTML = html; $('#modal').hidden = false; }
+function fechar(){ $('#modal').hidden = true; }
+$('#modal').onclick = e => { if (e.target.id === 'modal') fechar(); };
+function form(titulo, campos, ok){
+  modal(`<h3>${titulo}</h3>${campos.map((c, i) => `<label>${c.l}</label>` + (c.t === 'area' ? `<textarea id="f${i}" placeholder="${c.p || ''}"></textarea>` : `<input id="f${i}" type="${c.t || 'text'}" placeholder="${c.p || ''}" value="${c.v || ''}">`)).join('')}
+    <div class="grade"><button class="p" id="fok">Confirmar</button><button id="fno">Cancelar</button></div>`);
+  $('#fok').onclick = async () => { const v = campos.map((_, i) => $('#f' + i).value.trim()); if (await ok(v) !== false) fechar(); };
+  $('#fno').onclick = fechar; $('#fo').onclick = null;
+}
+function confirmar(texto, ok){
+  modal(`<h3>Confirmar</h3><p>${texto}</p><div class="grade"><button class="p" id="fok">Sim, fazer</button><button id="fno">Cancelar</button></div>`);
+  $('#fok').onclick = async () => { fechar(); await ok(); };
+  $('#fno').onclick = fechar; $('#fo').onclick = null;
+}
+
+// ---------- ações por jogador ----------
+function acoes(pid, modo){
+  const p = P.find(x => x.pid === pid); if (!p) return;
+  const bn = banido(pid);
+  const bRec = `<button data-a="diam">💎 Dar diamantes</button><button data-a="moed">🪙 Dar moedas</button><button data-a="item">🎁 Dar item</button><button data-a="skins">👕 Liberar skins</button>`;
+  const bPun = `${bn ? '<button class="v" data-a="desban">✅ Desbanir</button>' : '<button class="r" data-a="banir">⛔ Banir</button>'}<button class="r" data-a="expul">🚪 Expulsar (Kick)</button>
+    <button data-a="mute">${p.mutado ? '🔊 Desmutar' : '🔇 Mutar'}</button><button data-a="cong">${p.congelado ? '🔥 Descongelar' : '🧊 Congelar'}</button>`;
+  const bGer = `<button data-a="verif">${p.verificado ? '✖ Tirar Verificado' : '✔ Dar Verificado'}</button><button data-a="staff">${p.staff ? '✖ Tirar Staff' : '🛡 Dar Staff'}</button>
+    <button data-a="aviso">📢 Aviso</button><button data-a="desc">🔌 Desconectar</button>`;
+  const corpo = modo === 'rec' ? bRec : modo === 'pun' ? bPun : bRec + bGer + bPun;
+  modal(`<h3>${esc(p.nome || 'Jogador')} <span class="mudo">#${esc(pid)}</span></h3><div class="grade">${corpo}</div>
+    <button style="width:100%;margin-top:10px" data-a="x">Fechar</button>`);
+  $('#fo').onclick = e => { const b = e.target.closest('[data-a]'); if (b) agir(b.dataset.a, p); };
+}
+async function alternar(p, campo, nomeOn, nomeOff){
+  fechar();
+  const novo = !p[campo];
+  const { error } = await sb.from('fm_jogadores').update({ [campo]: novo }).eq('pid', p.pid);
+  if (error) return msg('Erro: ' + error.message + ' (rode o SQL das colunas novas)');
+  return feito('Feito!', `${novo ? nomeOn : nomeOff} ${p.nome || p.pid} (#${p.pid})`);
+}
+async function agir(a, p){
+  const pid = p.pid, nm = p.nome || pid;
+  if (a === 'x') return fechar();
+  if (a === 'diam') return form('Dar diamantes', [{ l: 'Quantidade', t: 'number', p: '100' }], async v => { const n = parseInt(v[0]); if (!n) { msg('Número inválido'); return false; } if (await cmd(pid, 'dar', { diamantes: n })) await feito('Enviado!', `deu ${n} diamantes a ${nm} (#${pid})`); });
+  if (a === 'moed') return form('Dar moedas', [{ l: 'Quantidade', t: 'number', p: '1000' }], async v => { const n = parseInt(v[0]); if (!n) { msg('Número inválido'); return false; } if (await cmd(pid, 'dar', { moedas: n })) await feito('Enviado!', `deu ${n} moedas a ${nm} (#${pid})`); });
+  if (a === 'item') return form('Dar item', [{ l: 'ID ou código do item', p: 'ex.: skin_45' }, { l: 'Quantidade', t: 'number', v: '1' }], async v => { if (!v[0]) { msg('Informe o item'); return false; } if (await cmd(pid, 'item', { id: v[0], qtd: parseInt(v[1]) || 1 })) await feito('Enviado!', `deu item ${v[0]} x${parseInt(v[1]) || 1} a ${nm} (#${pid})`); });
+  if (a === 'skins') { fechar(); if (await cmd(pid, 'skins', {})) await feito('Enviado!', `liberou todas as skins para ${nm} (#${pid})`); return; }
+  if (a === 'verif') return alternar(p, 'verificado', 'deu Verificado a', 'tirou Verificado de');
+  if (a === 'staff') return alternar(p, 'staff', 'deu Staff a', 'tirou Staff de');
+  if (a === 'cong') return alternar(p, 'congelado', 'congelou', 'descongelou');
+  if (a === 'mute') return alternar(p, 'mutado', 'mutou', 'desmutou');
+  if (a === 'aviso') return form('Aviso para o jogador', [{ l: 'Texto', t: 'area' }], async v => { if (!v[0]) { msg('Escreva o aviso'); return false; } if (await cmd(pid, 'aviso', { texto: v[0] })) await feito('Enviado!', `avisou ${nm} (#${pid}): ${v[0]}`); });
+  if (a === 'expul') return form('Expulsar (Kick)', [{ l: 'Motivo', p: 'opcional' }], async v => { if (await cmd(pid, 'expulsar', { motivo: v[0] })) await feito('Enviado!', `expulsou ${nm} (#${pid}) ${v[0]}`); });
+  if (a === 'desc') { fechar(); if (await cmd(pid, 'desconectar', {})) await feito('Enviado!', `desconectou ${nm} (#${pid})`); return; }
+  if (a === 'banir') return form('Banir jogador', [{ l: 'Motivo', p: 'ex.: uso de hack' }], async v => {
+    const { error } = await sb.from('fm_banimentos').insert({ pid, motivo: v[0] || 'Banido pelo ADM' });
+    if (error) { msg('Erro: ' + error.message); return false; }
+    await cmd(pid, 'expulsar', { motivo: 'Você foi banido. ' + (v[0] || '') });
+    await feito('Banido!', `baniu ${nm} (#${pid}) ${v[0]}`);
+  });
+  if (a === 'desban') { fechar(); return desbanir(pid); }
+}
+async function desbanir(pid){
+  const { error } = await sb.from('fm_banimentos').update({ ativo: false }).eq('pid', pid).eq('ativo', true);
+  if (error) return msg('Erro: ' + error.message);
+  await feito('Desbanido!', `desbaniu #${pid}`);
+}
+
+// ---------- remover selos de todos ----------
+$('#rmVerif').onclick = () => confirmar('Tirar o selo <b>Verificado</b> de <b>TODOS</b> os jogadores?', async () => {
+  const { error } = await sb.from('fm_jogadores').update({ verificado: false }).eq('verificado', true);
+  if (error) return msg('Erro: ' + error.message);
+  await feito('Verificado removido de todos', 'removeu o selo Verificado de todos');
+});
+$('#rmStaff').onclick = () => confirmar('Tirar o selo <b>Staff</b> de <b>TODOS</b> os jogadores?', async () => {
+  const { error } = await sb.from('fm_jogadores').update({ staff: false }).eq('staff', true);
+  if (error) return msg('Erro: ' + error.message + ' (rode o SQL das colunas novas)');
+  await feito('Staff removido de todos', 'removeu o selo Staff de todos');
+});
+
+// ---------- recursos para todos ----------
+$('#rTodos').onclick = () => {
+  const tipo = $('#rTipo').value, qtd = parseInt($('#rQtd').value) || 0, item = $('#rItem').value.trim();
+  let c, dados, txt;
+  if (tipo === 'diamantes' || tipo === 'moedas') { if (!qtd) return msg('Informe a quantidade'); c = 'dar'; dados = { [tipo]: qtd }; txt = `${qtd} ${tipo}`; }
+  else if (tipo === 'item') { if (!item) return msg('Informe o ID do item'); c = 'item'; dados = { id: item, qtd: qtd || 1 }; txt = `item ${item} x${qtd || 1}`; }
+  else { c = 'skins'; dados = {}; txt = 'todas as skins'; }
+  if (!P.length) return msg('Ainda não há jogadores');
+  confirmar(`Enviar <b>${esc(txt)}</b> para <b>${P.length}</b> jogadores?`, async () => {
+    const linhas = P.map(p => ({ tipo: c, pid: p.pid, dados }));
+    for (let i = 0; i < linhas.length; i += 200) {
+      const { error } = await sb.from('fm_comandos').insert(linhas.slice(i, i + 200));
+      if (error) return msg('Erro: ' + error.message);
+    }
+    await feito('Enviado para todos!', `enviou ${txt} para todos (${P.length})`);
+  });
+};
+
+// ---------- eventos ----------
+$('#eAdd').onclick = async () => {
+  const nome = $('#eNome').value.trim(), ini = $('#eIni').value, fim = $('#eFim').value;
+  if (!nome || !ini || !fim) return msg('Preencha nome, início e fim');
+  if (new Date(fim) <= new Date(ini)) return msg('O fim precisa ser depois do início');
+  const lista = ((C.eventos && C.eventos.lista) || []).concat([{ id: Date.now(), nome, desc: $('#eDesc').value.trim(), bonus: parseFloat($('#eBonus').value) || 1, ini: new Date(ini).toISOString(), fim: new Date(fim).toISOString() }]);
+  if (await salvarCfg('eventos', { lista })) { $('#eNome').value = ''; $('#eDesc').value = ''; await feito('Evento criado!', `criou o evento ${nome}`); }
+};
+
+// ---------- configurações ----------
+async function salvarCfg(chave, valor){
+  const { error } = await sb.from('fm_config').upsert({ chave, valor });
+  if (error) { msg('Erro: ' + error.message); return false; }
+  return true;
+}
+$('#mSalvar').onclick = async () => {
+  const v = $('#mVolta').value;
+  const o = { ativo: $('#mAtivo').checked, volta: v ? new Date(v).toISOString() : '', msg: $('#mMsg').value.trim() };
+  if (await salvarCfg('manutencao', o)) await feito('Manutenção salva!', `manutenção ${o.ativo ? 'LIGADA' : 'desligada'} ${o.volta ? '(volta ' + v + ')' : ''}`);
+};
+$('#aEnviar').onclick = async () => {
+  const t = $('#aTxt').value.trim(); if (!t) return msg('Escreva o aviso');
+  if (await salvarCfg('aviso', { id: Date.now(), texto: t, chat: $('#aChat').checked })) { $('#aTxt').value = ''; await feito('Aviso enviado!', `aviso global: ${t}`); }
+};
+$('#aLimpar').onclick = async () => { if (await salvarCfg('aviso', { id: Date.now(), texto: '', chat: false })) await feito('Aviso removido', 'limpou o aviso global'); };
+$('#bSalvar').onclick = () => { const u = $('#bUrl').value.trim(); if (!/^https:\/\//.test(u)) return msg('Cole um link que comece com https://'); localStorage.setItem('adm_banner', u); banner(); msg('Imagem aplicada'); };
+$('#bLimpar').onclick = () => { localStorage.removeItem('adm_banner'); $('#bUrl').value = ''; banner(); msg('Imagem removida'); };
+</script>
+</body>
+</html>
